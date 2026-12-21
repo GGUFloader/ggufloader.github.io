@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jynuu 0.1.0 Launch: A Local Agent That Runs on a Core i5-13400 and 32 GB RAM With No GPU</title>
+    <meta name="description" content="Jynuu 0.1.0 is the local-first desktop agent from GGUF Loader, now its own app. Measured on an i5-13400 with 32 GB RAM and no graphics card: about 15 tokens per second from 4k to 200k context, how it runs Qwen4 35B A3B, what tasks it completes, and how to start in one command.">
+    <meta name="keywords" content="Jynuu, Jynuu 0.1.0, Jynuu launch, local AI agent, CPU-only local AI, i5-13400, no GPU, Qwen4 35B A3B, llama.cpp CPU, GGUF, GGUF Loader, local-first agent, desktop agent, Rust, MIT">
+    <meta name="author" content="Hussain Nazary">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://ggufloader.github.io/jynuu-launch-0-1-0.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Jynuu 0.1.0 Launch: A Local Agent That Runs on a Core i5-13400 and 32 GB RAM With No GPU">
+    <meta property="og:description" content="The agent from GGUF Loader is now its own app. Jynuu 0.1.0 runs Qwen4 35B A3B on stock llama.cpp, holds about 15 tok/s on an i5-13400 with 32 GB RAM and no graphics card, and completes real folder tasks.">
+    <meta property="og:image" content="https://ggufloader.github.io/jynuu-app.webp">
+    <meta property="og:image:width" content="1600">
+    <meta property="og:image:height" content="850">
+    <meta property="og:image:alt" content="Jynuu 0.1.0 running Qwen4 35B A3B on agent_workspace and writing invoice.html">
+    <meta property="og:url" content="https://ggufloader.github.io/jynuu-launch-0-1-0.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="GGUF Loader">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-21T19:00:00+00:00">
+    <meta property="article:modified_time" content="2026-12-21T19:00:00+00:00">
+    <meta property="article:author" content="Hussain Nazary">
+    <meta property="article:section" content="Launch Announcement">
+    <meta property="article:tag" content="Jynuu">
+    <meta property="article:tag" content="CPU-only">
+    <meta property="article:tag" content="Local AI Agent">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Jynuu 0.1.0 Launch: A Local Agent That Runs on a Core i5-13400 and 32 GB RAM With No GPU">
+    <meta name="twitter:description" content="Jynuu 0.1.0 runs Qwen4 35B A3B locally with no graphics card: ~15 tok/s from 4k to 200k context on an i5-13400 with 32 GB RAM, real folder tasks, 46 tools behind approval, and a one-command CPU start.">
+    <meta name="twitter:image" content="https://ggufloader.github.io/jynuu-app.webp">
+    <meta name="twitter:image:alt" content="Jynuu 0.1.0 writing and verifying invoice.html in agent_workspace">
+    <meta name="twitter:site" content="@ggufloader">
+    <meta name="twitter:creator" content="@hussainnazary">
+
+    <!-- Additional SEO Meta -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+
+    <!-- JSON-LD: Article Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://ggufloader.github.io/jynuu-launch-0-1-0.html"
+      },
+      "headline": "Jynuu 0.1.0 Launch: A Local Agent That Runs on a Core i5-13400 and 32 GB RAM With No GPU",
+      "description": "Jynuu 0.1.0 is the local-first desktop agent from GGUF Loader, now its own app. Measured on an i5-13400 with 32 GB RAM and no graphics card: about 15 tokens per second from 4k to 200k context, how it runs Qwen4 35B A3B, what tasks it completes, and how to start in one command.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://ggufloader.github.io/jynuu-app.webp",
+        "width": 1600,
+        "height": 850
+      },
+      "datePublished": "2026-12-21T19:00:00+00:00",
+      "dateModified": "2026-12-21T19:00:00+00:00",
+      "author": {
+        "@type": "Person",
+        "name": "Hussain Nazary",
+        "url": "https://ggufloader.github.io"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GGUF Loader",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://ggufloader.github.io/preview.png"
+        }
+      },
+      "keywords": ["Jynuu", "Jynuu 0.1.0", "local AI agent", "CPU-only", "i5-13400", "32 GB RAM", "Qwen4 35B A3B", "llama.cpp", "GGUF Loader"],
+      "articleSection": "Launch Announcement",
+      "wordCount": 1900,
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "GGUF Loader",
+        "url": "https://ggufloader.github.io/"
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "Jynuu",
+        "softwareVersion": "0.1.0",
+        "url": "https://jynuu.github.io/"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [".intro", ".faq-item h4", ".faq-item p"]
+      }
+    }
+    </script>
+
+    <!-- JSON-LD: FAQ Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Jynuu?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Jynuu is a local-first desktop agent for one model, Qwen4 35B A3B (UD-Q4_K_M). It works inside one folder you choose: it reads, edits and writes files, runs commands, works on source code, builds .pptx, .docx and .xlsx documents, and shows every step in the window. It is written in Rust, runs stock llama.cpp as a child process, and is MIT licensed at github.com/GGUFloader/jynuu."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Jynuu need a graphics card?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The CPU mode (launch.bat cpu on Windows, ./launch.sh cpu on Linux) fetches a CPU-only llama-server and runs Qwen4 35B A3B on the processor and RAM. On an i5-13400 with 10 physical cores and 31.7 GiB of RAM, measured warm decode was 15.4 tok/s at 4k context and 15.0 tok/s at 200k context."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How fast is Jynuu on an i5-13400 without a GPU?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "About 15 tokens per second for decode: 15.4 tok/s at 4k, 14.4 at 32k with f16 KV, 15.3 at 100k with q8_0 KV, 15.0 at 200k with f16 or q4_0 KV. Prefill runs at 38 to 41 tok/s. With 31,201 tokens already in the cache, median decode was 14.46 to 14.70 tok/s, a 6% drop from depth 0."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much RAM does Jynuu need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The model files total 32.77 GiB (two shards), so use a machine with 32 GB of RAM and an SSD with at least 35 GB free. The benchmark machine had 31.7 GiB RAM and paged the GGUF with mmap; the model still ran at about 15 tok/s."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What tasks can I give Jynuu?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tasks that live in a folder: write and verify an HTML invoice, build a PowerPoint, Word or Excel report from data in the folder, read and answer questions about a repository, edit and refactor source code, run tests and fix failures, organize files. Reads and edits run directly; shell commands, mutating git calls and deletions wait for approval and show the diff first."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <!-- JSON-LD: SoftwareApplication Schema (Jynuu app) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Jynuu",
+      "alternateName": "Jynuu 0.1.0",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Local-first AI agent",
+      "operatingSystem": "Windows 10/11, Linux",
+      "softwareVersion": "0.1.0",
+      "datePublished": "2026-12-21",
+      "description": "Jynuu is a local-first desktop agent for one model, Qwen4 35B A3B. It reads, edits and writes files in a folder you choose, runs commands behind approval, works on source code, builds .pptx, .docx and .xlsx documents, and runs on a Core i5-13400 with 32 GB RAM and no graphics card.",
+      "url": "https://jynuu.github.io/",
+      "downloadUrl": "https://github.com/GGUFloader/jynuu",
+      "codeRepository": "https://github.com/GGUFloader/jynuu",
+      "license": "https://opensource.org/licenses/MIT",
+      "image": "https://ggufloader.github.io/jynuu-app.webp",
+      "screenshot": "https://ggufloader.github.io/jynuu-app.webp",
+      "softwareRequirements": "32 GB RAM, about 35 GB free disk space, Windows 10/11 or Linux. No GPU required in CPU mode.",
+      "featureList": [
+        "Local-first desktop agent for Qwen4 35B A3B",
+        "46 tools behind four approval gates with exact diffs",
+        "Reads, writes, edits and patches files in a sandboxed workspace",
+        "Runs shell commands and tests behind approval",
+        "Writes .pptx, .docx and .xlsx documents and validates them",
+        "Durable tasks with pause, resume and cancel",
+        "CPU-only mode: about 15 tokens per second on a Core i5-13400 with 32 GB RAM",
+        "No cloud, no account, no telemetry"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Hussain Nazary",
+        "url": "https://ggufloader.github.io",
+        "sameAs": [
+          "https://www.linkedin.com/in/hussain-nazary-188b4385",
+          "https://github.com/GGUFloader"
+        ]
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GGUFLoader",
+        "url": "https://github.com/GGUFloader",
+        "sameAs": ["https://github.com/GGUFloader"]
+      }
+    }
+    </script>
+
+    <!-- JSON-LD: Person Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "@id": "https://ggufloader.github.io/#hussain-nazary",
+      "name": "Hussain Nazary",
+      "url": "https://ggufloader.github.io",
+      "jobTitle": "Developer, creator of GGUF Loader and Jynuu",
+      "description": "Hussain Nazary builds local AI tools: GGUF Loader, the GGUF model loader, and Jynuu, the local-first desktop agent for Qwen4 35B A3B.",
+      "sameAs": [
+        "https://www.linkedin.com/in/hussain-nazary-188b4385",
+        "https://github.com/GGUFloader",
+        "https://jynuu.github.io/"
+      ],
+      "knowsAbout": ["Local AI", "GGUF", "llama.cpp", "Rust", "AI agents", "Qwen4 35B A3B"]
+    }
+    </script>
+
+    <!-- JSON-LD: Organization Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": "https://github.com/GGUFloader#organization",
+      "name": "GGUFLoader",
+      "alternateName": "GGUF Loader",
+      "url": "https://github.com/GGUFloader",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://ggufloader.github.io/preview.png",
+        "width": 1200,
+        "height": 630
+      },
+      "description": "GGUFLoader builds free, local-first AI tools: GGUF Loader for running GGUF models offline, and Jynuu, a desktop agent for Qwen4 35B A3B.",
+      "founder": {
+        "@type": "Person",
+        "name": "Hussain Nazary",
+        "url": "https://ggufloader.github.io"
+      },
+      "sameAs": [
+        "https://github.com/GGUFloader",
+        "https://github.com/GGUFloader/gguf-loader",
+        "https://github.com/GGUFloader/jynuu",
+        "https://ggufloader.github.io/",
+        "https://jynuu.github.io/"
+      ]
+    }
+    </script>
+
+    <!-- JSON-LD: WebSite Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://ggufloader.github.io/#website",
+      "name": "GGUF Loader",
+      "alternateName": "GGUF Loader Blog",
+      "url": "https://ggufloader.github.io/",
+      "description": "GGUF Loader is a local model loader for running GGUF models offline, and the home of the Jynuu launch announcement.",
+      "inLanguage": "en-US",
+      "publisher": {
+        "@type": "Organization",
+        "name": "GGUFLoader",
+        "url": "https://github.com/GGUFloader"
+      }
+    }
+    </script>
+
+    <!-- JSON-LD: BreadcrumbList Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ggufloader.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://ggufloader.github.io/blog.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Jynuu 0.1.0 Launch: A Local Agent That Runs on a Core i5-13400 and 32 GB RAM With No GPU",
+          "item": "https://ggufloader.github.io/jynuu-launch-0-1-0.html"
+        }
+      ]
+    }
+    </script>
+
+    <!-- JSON-LD: HowTo Schema (CPU-only start) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "name": "How to run Jynuu on a CPU-only PC",
+      "description": "Start Jynuu 0.1.0 on a Core i5-13400 with 32 GB RAM and no graphics card using the CPU mode of the launcher.",
+      "totalTime": "PT20M",
+      "tool": [
+        { "@type": "HowToTool", "name": "Git" },
+        { "@type": "HowToTool", "name": "Rust toolchain" },
+        { "@type": "HowToTool", "name": "Windows 10/11 or Linux with 32 GB RAM and about 35 GB free disk space" }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "Clone the Jynuu repository",
+          "text": "Run git clone https://github.com/GGUFloader/jynuu.git and enter the jynuu folder.",
+          "url": "https://ggufloader.github.io/jynuu-launch-0-1-0.html"
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Start in CPU mode",
+          "text": "On Windows run launch.bat cpu. On Linux run chmod +x launch.sh then ./launch.sh cpu. The launcher fetches a CPU-only llama-server, asks before downloading the 32.77 GiB Qwen4 35B A3B model, builds the interface and opens the app.",
+          "url": "https://ggufloader.github.io/jynuu-launch-0-1-0.html"
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Give Jynuu a task",
+          "text": "Type a task in the window, for example write and verify invoice.html in the workspace folder. Reads and edits run; shell commands, mutating git calls and deletions ask for approval first.",
+          "url": "https://ggufloader.github.io/jynuu-launch-0-1-0.html"
+        }
+      ]
+    }
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header .subtitle { font-size: 1.2rem; color: #7f8c8d; margin-bottom: 15px; }
+        .header .updated { font-size: 0.9rem; color: #27ae60; font-weight: 600; margin-bottom: 20px; }
+        .intro { font-size: 1.1rem; color: #34495e; max-width: 820px; margin: 0 auto; }
+        .content-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .content-section h2 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .content-section h3 { color: #2c3e50; font-size: 1.25rem; margin: 25px 0 12px; }
+        .content-section p { color: #555; margin-bottom: 15px; }
+        .content-section ul, .content-section ol { margin: 0 0 15px 25px; color: #555; }
+        .content-section li { margin-bottom: 8px; }
+        .hero-shot {
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #dbe3f0;
+            background: #f4f7fd;
+            box-shadow: 0 10px 26px rgba(44, 62, 80, 0.12);
+        }
+        .hero-shot img { width: 100%; height: auto; display: block; }
+        .hero-caption { margin-top: 10px; color: #6c757d; font-size: 0.92rem; text-align: center; }
+        .model-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        .model-card.top-pick { border-left-color: #f39c12; background: linear-gradient(135deg, #fffbf0 0%, #fff8e7 100%); }
+        .model-card.new { border-left-color: #27ae60; }
+        .model-card h4 { color: #2c3e50; font-size: 1.3rem; margin-bottom: 5px; }
+        .model-card p { margin-bottom: 0; color: #555; }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 10px;
+        }
+        .badge-new { background: #d4edda; color: #155724; }
+        .badge-top { background: #fff3cd; color: #856404; }
+        .badge-fast { background: #cce5ff; color: #004085; }
+        .badge-coding { background: #e2d5f1; color: #6f42c1; }
+        .badge-tiny { background: #f8d7da; color: #721c24; }
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .specs-table th, .specs-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .specs-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+        }
+        .specs-table tr:hover { background-color: #f8f9fa; }
+        .hardware-specs {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .hardware-specs h3 { margin-bottom: 15px; color: white; margin-top: 0; }
+        .hardware-specs ul { list-style: none; padding-left: 0; margin: 0; }
+        .hardware-specs li { padding: 5px 0; padding-left: 25px; position: relative; color: white; }
+        .hardware-specs li::before { content: "✓"; position: absolute; left: 0; color: #d4f5c3; font-weight: bold; }
+        .highlight {
+            background: linear-gradient(135deg, #ffc107, #ff8c00);
+            color: #2c3e50;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .conclusion {
+            background: linear-gradient(135deg, #667eea, #4a5bd6);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .conclusion h2 { color: white; border-bottom: 3px solid rgba(255,255,255,0.3); margin-bottom: 20px; }
+        .conclusion p { color: rgba(255,255,255,0.95); }
+        .warning-box {
+            background: linear-gradient(135deg, #fff3cd, #ffeeba);
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .warning-box h4 { color: #856404; margin-bottom: 10px; }
+        .warning-box p { color: #856404; margin: 0; }
+        pre {
+            background: #2b2d42;
+            color: #f8f8f2;
+            border-radius: 8px;
+            padding: 16px 18px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 15px 0;
+            line-height: 1.55;
+        }
+        pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+        code {
+            background: rgba(102, 126, 234, 0.12);
+            color: #5b4bc4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.88em;
+        }
+        .faq-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin: 12px 0;
+            border-left: 4px solid #667eea;
+        }
+        .faq-item h4 { color: #2c3e50; margin-bottom: 8px; font-size: 1.05rem; }
+        .faq-item p { color: #555; margin: 0; }
+        .link-row { margin-top: 18px; }
+        .link-row a {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            margin: 5px;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+        .link-row a:hover { background: rgba(255,255,255,0.25); }
+        .cta-inline { margin: 16px 0 4px; }
+        .cta-inline a {
+            display: inline-block;
+            background: #4a5bd6;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin: 4px 8px 4px 0;
+        }
+        .cta-inline a.secondary {
+            background: #ffffff;
+            color: #4a5bd6;
+            border: 2px solid #667eea;
+            padding: 8px 18px;
+        }
+        @media (max-width: 768px) {
+            .container { padding: 12px; }
+            .header { padding: 25px 20px; }
+            .header h1 { font-size: 1.8rem; }
+            .content-section { padding: 20px 15px; }
+            .model-card { padding: 20px 15px; }
+            .specs-table { font-size: 0.8rem; display: block; overflow-x: auto; }
+            .specs-table th, .specs-table td { padding: 8px 6px; min-width: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="blog.html" class="back-link">← Back to Blog</a>
+
+        <div class="header">
+            <h1>Jynuu 0.1.0 Launches: A Local Agent That Runs on a Core i5-13400 and 32 GB RAM With No GPU</h1>
+            <div class="subtitle">The agent that lived inside GGUF Loader is now its own app. It runs Qwen4 35B A3B on stock llama.cpp, holds about 15 tokens per second on a Core i5-13400 with 32 GB RAM and no graphics card, and completes real tasks in a folder: write files, run commands, check its own work, build documents.</div>
+            <div class="updated">📅 December 21, 2026 · Launch announcement · 9 min read · Core i5-13400 · 32 GB RAM · no GPU · by Hussain Nazary</div>
+            <div class="intro">
+                <strong>Jynuu</strong> 0.1.0 is out today at <a href="https://jynuu.github.io/" style="color:#667eea; font-weight:600;">jynuu.github.io</a>. It is a local-first desktop agent built for one model, Qwen4 35B A3B. The agent that planned tasks, read files and wrote documents inside GGUF Loader now has its own window, its own approval flow and a durable task runner. This post covers what it is, what it does, and the measured numbers on a <strong>Core i5-13400 with 32 GB RAM and no GPU at all</strong>.
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2>🎉 Meet Jynuu</h2>
+            <p><strong>Jynuu</strong> works inside one folder you choose. You type a task; it reads the files it needs, edits them, runs a command if needed, checks the result, and writes an answer beside every step it took. The window shows the whole process: a <em>Thinking</em> panel, a <em>Drafting</em> panel with token counts, the tool row that ran, and a context meter. No cloud, no account, no telemetry.</p>
+            <figure class="hero-shot">
+                <img src="jynuu-app.webp" width="1600" height="850" alt="Jynuu 0.1.0 running Qwen4 35B A3B on agent_workspace: drafting and writing invoice.html, then running a command to verify the generated file on disk">
+            </figure>
+            <p class="hero-caption"><strong>Jynuu</strong> running Qwen4 35B A3B in <code>agent_workspace</code>: it writes <code>invoice.html</code>, then runs a command to confirm the file is complete and self-contained before it answers.</p>
+
+            <div class="cta-inline">
+                <a href="https://jynuu.github.io/" target="_blank" rel="noopener">Visit Jynuu →</a>
+                <a href="https://github.com/GGUFloader/jynuu" target="_blank" rel="noopener" class="secondary">Get the source on GitHub</a>
+                <a href="run-35b-moe-gguf-8gb-card-32gb-ram.html" class="secondary">Read the full benchmark guide</a>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2>🧩 What <strong>Jynuu</strong> Is</h2>
+            <p>One model, one runtime, one folder. <strong>Jynuu</strong> is written in Rust from the backend to the UI, and it runs the stock upstream <code>llama-server</code> as a managed child process over HTTP. The whole application is a Rust workspace: an axum backend, a Leptos interface, a Tauri desktop shell and the agent.</p>
+
+            <div class="model-card new">
+                <span class="badge badge-new">Model</span>
+                <h4>Qwen4 35B A3B — the only shipped model</h4>
+                <p><strong>Jynuu</strong> runs <code>Qwen4-35B-A3B-UD-Q4_K_M</code> in two shards, about 32.77 GiB. A 35B mixture-of-experts model activates about 3B parameters per token, which is why it stays fast on a processor: only a small part of the model is used for each step.</p>
+            </div>
+
+            <div class="model-card">
+                <span class="badge badge-fast">Tools</span>
+                <h4>46 tools behind approval cards</h4>
+                <p>Read, write, edit, patch, grep, glob, shell, git and the rest. Reads and edits run directly. <code>shell</code>, mutating <code>git</code> calls and deletions wait for approval, and the card shows the exact diff the call would apply. Deletions are backed up to <code>_backups</code> first, so they can be undone. One per-message switch, <code>full_access</code>, lets commands in this folder run unasked and is shown in red while on.</p>
+            </div>
+
+            <div class="model-card">
+                <span class="badge badge-coding">Code and documents</span>
+                <h4>Source code and Office files, both first-class</h4>
+                <p>A folder with source files resolves to a coding preset: outline symbols, run tests, read-only git, a shell with a test/build allowlist, and rollback to a backup after three regressions. A document task writes real <code>.pptx</code>, <code>.docx</code> and <code>.xlsx</code> files and validates them the way a viewer would. Printing a Word or Excel file to PDF is built in.</p>
+            </div>
+
+            <div class="model-card">
+                <span class="badge badge-top">Long tasks</span>
+                <h4>Durable tasks you can pause, resume and cancel</h4>
+                <p>A task is saved to disk as it runs. Independent tool jobs run on up to four workers while the model still decodes on one path. If the app closes or a job fails, the task resumes from its last finished step; a task budget is not reset by a resume. The window has pause, resume and cancel buttons.</p>
+            </div>
+
+            <div class="model-card">
+                <span class="badge badge-new">Safety</span>
+                <h4>Sandboxed workspace and a room of its own</h4>
+                <p>Every path is resolved against the workspace root and escapes are refused. <strong>Jynuu</strong> keeps workspace memory: an index of the folder so later turns know what the project is. Two kinds of memory keep the 32k context: summary compaction and workspace memory. Streams are capped by code, not by hope.</p>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2>🛠️ What You Can Ask <strong>Jynuu</strong> to Do</h2>
+            <p>The agent loop is simple and it is the point: one call chooses one tool or a finish, the tool runs, and the result is added to the transcript. You keep the same shape of request you would give a person with access to the folder.</p>
+            <ul>
+                <li><strong>Write and check a web page.</strong> "Make an invoice page for a plumber, write it to <code>invoice.html</code>, then confirm it has no external links." <strong>Jynuu</strong> writes the file, runs a command to count lines and grep for <code>http</code>, <code>&lt;link&gt;</code> and <code>&lt;script src&gt;</code>, and only then reports back — the screenshot at the top is this exact task.</li>
+                <li><strong>Build an Office document from folder data.</strong> "Turn <code>sales.csv</code> into a Word summary and an Excel workbook with totals." The writers emit real OOXML and prove the package is self-consistent.</li>
+                <li><strong>Work on a repository.</strong> "Find why the test fails, fix it, and run the suite." <strong>Jynuu</strong> maps the folder, reads with a code outline, edits an exact match, runs the tests it detects, and restores from backup if a fix makes things worse.</li>
+                <li><strong>Answer from your own files.</strong> "Summarize the contract in <code>files/</code> and list the dates." It reads locally and quotes the source paths in the answer.</li>
+                <li><strong>Organize and rename.</strong> Reads, moves and edits inside the workspace; deletions ask first and go to <code>_backups</code>.</li>
+                <li><strong>Long, planned work.</strong> Multi-step tasks are drafted as a plan tree, run with a task budget, saved as they go, and resumed after a restart.</li>
+            </ul>
+            <div class="warning-box">
+                <h4>What the approval flow means in practice</h4>
+                <p>A read or edit happens without a click. A shell command, a deleting or history-changing git call, or a file deletion shows a card with the exact command or diff first. Turn on <code>full_access</code> for one message when you want the agent to run commands without asking inside your folder; it resets when you switch folders.</p>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2>⚡ Running on a Core i5-13400 With 32 GB RAM and No GPU</h2>
+            <p>This is the part people ask about most. Can a 35B model with 32.77 GiB of weights actually be useful on a plain desktop processor? On this machine, yes — and the numbers were measured, not estimated. They come from <code>BENCHMARKS.md</code> in the <strong>Jynuu</strong> repository.</p>
+
+            <table class="specs-table">
+                <tr>
+                    <th>Component</th>
+                    <th>Exact value</th>
+                </tr>
+                <tr>
+                    <td>CPU</td>
+                    <td>Intel Core i5-13400, 10 physical cores (6 performance + 4 efficiency), 16 threads</td>
+                </tr>
+                <tr>
+                    <td>GPU</td>
+                    <td><strong>None used.</strong> No CUDA, no Vulkan device: <code>--device none -ngl 0</code></td>
+                </tr>
+                <tr>
+                    <td>RAM</td>
+                    <td>31.7 GiB, 2 × 16 GB DDR5-5600</td>
+                </tr>
+                <tr>
+                    <td>Engine</td>
+                    <td>llama.cpp b12977, CPU build, stock upstream</td>
+                </tr>
+                <tr>
+                    <td>Model</td>
+                    <td>Qwen4-35B-A3B-UD-Q4_K_M, 32.77 GiB across two shards</td>
+                </tr>
+                <tr>
+                    <td>How <strong>Jynuu</strong> starts it</td>
+                    <td><code>launch.bat cpu</code> on Windows, <code>./launch.sh cpu</code> on Linux. The launcher fetches a CPU-only <code>llama-server</code>, and the planner sizes the MoE model for the processor instead of refusing it by file size.</td>
+                </tr>
+            </table>
+
+            <h3>Why it runs at all</h3>
+            <p>The weights are 32.77 GiB and the RAM is 31.7 GiB, so the model does not fit in RAM even without a graphics card. That is fine: the GGUF is memory-mapped from the SSD and the engine pages in the experts each token needs. A 35B MoE activates about 3B parameters per token, so each step pulls only a slice of the file. <strong>Jynuu</strong> sizes its default context at 32,768 tokens for this reason, and the KV cache is small compared to the weights.</p>
+            <p>CPU-only flags used for every row below:</p>
+            <pre><code>--device none -ngl 0 --no-kv-offload --no-op-offload -t 10 -tb 10</code></pre>
+            <p><code>-t 10</code> is the physical core count. The efficiency cores are slower per core and the engine does not tell them apart, so all 10 cores share the work.</p>
+
+            <h3>Measured speed: about 15 tokens per second, and context is nearly free</h3>
+            <p>Each row is 3 or 4 warm generations of one fixed prompt, after the model reports loaded. Context length and KV type are the only things that change.</p>
+            <table class="specs-table">
+                <tr>
+                    <th>Context</th>
+                    <th>KV type</th>
+                    <th>KV size</th>
+                    <th>tok/s (warm runs)</th>
+                    <th>Best</th>
+                </tr>
+                <tr><td>4k</td><td>f16</td><td>80 MiB</td><td>12.0 / 14.1 / 15.4</td><td><strong>15.4</strong></td></tr>
+                <tr><td>32k (Jynuu default)</td><td>f16</td><td>640 MiB</td><td>12.7 / 14.2 / 14.4</td><td>14.4</td></tr>
+                <tr><td>32k (Jynuu default)</td><td>q8_0</td><td>340 MiB</td><td>15.1 / 15.1 / 15.1</td><td><strong>15.1</strong></td></tr>
+                <tr><td>100k</td><td>q8_0</td><td>1.04 GiB</td><td>15.2 / 15.2 / 15.3</td><td><strong>15.3</strong></td></tr>
+                <tr><td>200k</td><td>q4_0</td><td>1.10 GiB</td><td>15.0 / 14.9 / 14.8</td><td>15.0</td></tr>
+                <tr><td>500k</td><td>q4_0</td><td>2.75 GiB</td><td>16.1 / 16.1</td><td>16.1</td></tr>
+                <tr><td>1M</td><td>q4_0</td><td>5.62 GiB</td><td>14.0 / 15.0</td><td>15.0</td></tr>
+            </table>
+            <p>The headline: from 4k to 200k context, CPU decode stays near 15 tokens per second. The spread from 4k (15.4) to 1M (14.8 on f16) is about 4%, across a 256× change in context length. On a processor, the KV cache is already where the compute is, so a long conversation has no extra transfer to pay for.</p>
+
+            <h3>Deep context: the test that actually reads the cache</h3>
+            <p>The table above decodes from position ~30. A second test fills the cache for real: a 31,201-token prompt is prefilled once, then re-sent with the prompt cache on, so every measured token has the full 31k context behind it.</p>
+            <table class="specs-table">
+                <tr>
+                    <th>KV type</th>
+                    <th>Depth</th>
+                    <th>Prefill speed</th>
+                    <th>tok/s (warm runs)</th>
+                    <th>Median</th>
+                    <th>Depth 0, same type</th>
+                </tr>
+                <tr><td>f16</td><td>31,201</td><td>38.3 tok/s</td><td>12.8 / 14.5 / 14.4 / 15.6</td><td><strong>14.46</strong></td><td>15.4</td></tr>
+                <tr><td>q8_0</td><td>31,201</td><td>41.4 tok/s</td><td>12.7 / 14.4 / 14.4 / 14.4</td><td>14.41</td><td>15.3</td></tr>
+                <tr><td>q4_0</td><td>31,201</td><td>39.2 tok/s</td><td>12.8 / 14.6 / 14.8 / 14.8</td><td><strong>14.70</strong></td><td>14.9</td></tr>
+            </table>
+            <p>A full 31k context costs 6% of decode speed at most. The KV type barely matters for speed on the CPU either: all three land within 2% of each other.</p>
+
+            <div class="model-card top-pick">
+                <span class="badge badge-top">What 15 tok/s feels like</span>
+                <h4>Fast enough for an agent that uses tools</h4>
+                <p>15 tokens per second is about 700 English words per minute. A 400-word answer arrives in roughly half a minute. A 1,500-token HTML file takes about 1 minute 40 seconds to write, and the window shows the live draft the whole way through a <em>Writing</em> panel with token count, speed and elapsed time, so a long write never looks frozen. Tool steps are small, so most turns feel responsive end to end.</p>
+            </div>
+
+            <div class="warning-box">
+                <h4>Be honest about prefill and memory</h4>
+                <p>Reading a long prompt is the slow half on a CPU: about 38–41 tok/s, so filling a 31,000-token conversation takes about 13 minutes the first time. <strong>Jynuu</strong> keeps its context small (32,768 tokens by default) and reuses the prompt cache between calls, so normal agent turns never pay that price. RAM matters too: plan on 32 GB and an SSD with at least 35 GB free for the model.</p>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2>🚀 How to Start <strong>Jynuu</strong> on a CPU-Only PC</h2>
+            <p>Two commands on a fresh checkout. The launcher installs what is missing, asks before downloading the model, builds the interface, and opens the app.</p>
+            <p><strong>Windows:</strong></p>
+            <pre><code>git clone https://github.com/GGUFloader/jynuu.git
+cd jynuu
+launch.bat cpu</code></pre>
+            <p><strong>Linux:</strong></p>
+            <pre><code>git clone https://github.com/GGUFloader/jynuu.git
+cd jynuu
+chmod +x launch.sh
+./launch.sh cpu</code></pre>
+            <p><code>cpu</code> fetches a CPU-only <code>llama-server</code> into <code>bin-cpu</code> and runs the app with no GPU. Use <code>launch.bat browser</code> or <code>./launch.sh browser</code> to open the same interface in your normal browser at <code>http://127.0.0.1:8731</code> instead of the desktop window. Add <code>port 8742</code> to change the port.</p>
+            <ul>
+                <li><strong>OS:</strong> Windows 10/11 or Linux. The desktop shell is Tauri; the browser tab runs the identical interface.</li>
+                <li><strong>Disk:</strong> at least 35 GB free for <code>Qwen4-35B-A3B-UD-Q4_K_M</code> (two shards, 32.77 GiB) and the runtime.</li>
+                <li><strong>RAM:</strong> 32 GB recommended; the benchmark machine had 31.7 GiB. 16 GB machines are not a supported target for this model.</li>
+                <li><strong>License:</strong> MIT. The source is at <a href="https://github.com/GGUFloader/jynuu" style="color:#667eea; font-weight:600;">github.com/GGUFloader/jynuu</a>.</li>
+            </ul>
+            <div class="cta-inline">
+                <a href="https://jynuu.github.io/" target="_blank" rel="noopener">Try Jynuu →</a>
+                <a href="https://github.com/GGUFloader/jynuu" target="_blank" rel="noopener" class="secondary">Source code</a>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2>🔍 What 0.1.0 Does Not Do Yet</h2>
+            <p>The benchmark file lists six known gaps. They are published so nobody has to discover them by wondering why a request behaves oddly:</p>
+            <ol>
+                <li>The app clamps context at 256k (<code>config::MAX_CONTEXT = 262_144</code>), so 500k and 1M requests become 256k.</li>
+                <li>It does not send <code>-ctk</code>/<code>-ctv</code> yet, so KV quantization is not selectable in the app; the CPU numbers above barely change with KV type, but the RAM saving at 1M is real.</li>
+                <li>Its KV constant is 2.4× the real Qwen4 figure, so it sizes its default context more cautiously than needed.</li>
+                <li>The launch planner checks weights against VRAM but not the chosen KV cache; very large requests on a small card can over-commit it.</li>
+                <li>It prefers the card whenever one exists, though past about 300k context CPU-only is faster.</li>
+                <li>The CPU-only plan disables the MTP drafting head, measured at 13% at 4k and 6% at 100k.</li>
+            </ol>
+            <p>The full tables, raw runs and method are in the <a href="run-35b-moe-gguf-8gb-card-32gb-ram.html" style="color:#667eea; font-weight:600;">35B MoE benchmark guide</a> and in <code>BENCHMARKS.md</code>.</p>
+        </div>
+
+        <div class="content-section">
+            <h2>❓ Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <h4>Is Jynuu free?</h4>
+                <p>Yes. <strong>Jynuu</strong> is MIT licensed. You provide the model file and the runtime; both download with the launcher on first run.</p>
+            </div>
+            <div class="faq-item">
+                <h4>Does Jynuu replace GGUF Loader?</h4>
+                <p>No. GGUF Loader continues as the model loader: download a GGUF, load it and chat with it. <strong>Jynuu</strong> is the agent that works on the files in a folder. Both live at the projects' pages: <a href="index.html" style="color:#667eea; font-weight:600;">GGUF Loader</a> and <a href="https://jynuu.github.io/" style="color:#667eea; font-weight:600;">jynuu.github.io</a>.</p>
+            </div>
+            <div class="faq-item">
+                <h4>Can I use a different model with Jynuu?</h4>
+                <p>No. 0.1.0 ships Qwen4 35B A3B only. One model means the context sizing, thinking settings and tool constraints are tuned for it instead of guessed.</p>
+            </div>
+            <div class="faq-item">
+                <h4>My machine has 16 GB of RAM. Will it run?</h4>
+                <p>The model file is 32.77 GiB, so 32 GB of RAM and an SSD are the realistic floor. On a 16 GB machine, the file would page constantly and speed would drop far below the numbers here.</p>
+            </div>
+            <div class="faq-item">
+                <h4>Why is CPU-only so close to the GPU on this model?</h4>
+                <p>Because it is a mixture-of-experts model that activates about 3B parameters per token, and on the CPU path the KV cache sits next to the compute instead of crossing PCIe every token. The benchmark guide shows the GPU path wins below 100k context and loses by 3× to 10× past about 300k.</p>
+            </div>
+        </div>
+
+        <div class="conclusion">
+            <h2>Local Agent, Ordinary PC</h2>
+            <p><strong>Jynuu</strong> 0.1.0 runs a 35B model at about 15 tokens per second on an i5-13400 with no graphics card, and it does the work: writes files, runs checks, builds documents, and shows every step. Start with one command, in one folder, on one machine.</p>
+            <div class="link-row">
+                <a href="https://jynuu.github.io/" target="_blank" rel="noopener">Visit Jynuu →</a>
+                <a href="https://github.com/GGUFloader/jynuu" target="_blank" rel="noopener">GitHub repository</a>
+                <a href="run-35b-moe-gguf-8gb-card-32gb-ram.html">Full benchmark guide</a>
+            </div>
+            <p style="margin-top: 20px;"><a href="blog.html" style="color: #ffffff; text-decoration: none; font-weight: 600;">← Back to Blog</a></p>
+        </div>
+    </div>
+</body>
+</html>
