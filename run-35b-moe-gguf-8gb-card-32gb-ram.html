@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Running a 35B MoE GGUF on an 8 GB Card and 32 GB of RAM: What Made My PC Slow, and the Settings That Fixed It</title>
+    <title>Running a 35B MoE GGUF on an 8 GB Card and 32 GB RAM</title>
     <meta name="description" content="Measured notes on Qwen4 35B A3B UD-Q4_K_M from a GGUF Loader and Jynuu developer: why a 32.77 GiB MoE slows a 32 GB machine, the real KV cache math (20,480 bytes per token), GPU vs CPU-only throughput from 4k to 1M context, the crossover near 300k, and the llama.cpp settings that actually work.">
     <meta name="keywords" content="35B MoE GGUF, Qwen4 35B A3B, 8GB GPU, 32GB RAM, llama.cpp settings, KV cache size, KV quantization, q8_0 q4_0, --no-kv-offload, expert cache, CPU-only inference, long context, GGUF Loader, Jynuu, local AI benchmark">
     <meta name="author" content="Hussain Nazary">
@@ -11,7 +11,7 @@
     <link rel="canonical" href="https://ggufloader.github.io/run-35b-moe-gguf-8gb-card-32gb-ram.html">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="Running a 35B MoE GGUF on an 8 GB Card and 32 GB of RAM: What Made My PC Slow, and the Settings That Fixed It">
+    <meta property="og:title" content="Running a 35B MoE GGUF on an 8 GB Card and 32 GB RAM">
     <meta property="og:description" content="The weights are 32.77 GiB and the RAM is 31.7 GiB. Here is what that does to a desktop, why the GPU stops helping past about 300k context, and the llama.cpp settings that hold up on this machine.">
     <meta property="og:image" content="https://ggufloader.github.io/preview.png">
     <meta property="og:image:width" content="1200">
@@ -33,7 +33,7 @@
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Running a 35B MoE GGUF on an 8 GB Card and 32 GB of RAM: What Made My PC Slow, and the Settings That Fixed It">
+    <meta name="twitter:title" content="Running a 35B MoE GGUF on an 8 GB Card and 32 GB RAM">
     <meta name="twitter:description" content="KV at 20,480 bytes per token, GPU from 40.5 tok/s at 4k to 3.28 at 1M, CPU-only flat at about 15 tok/s, and the crossover near 300k. Measured notes for local AI users.">
     <meta name="twitter:image" content="https://ggufloader.github.io/preview.png">
     <meta name="twitter:image:alt" content="Running a 35B MoE GGUF on an 8 GB card and 32 GB of RAM: measured settings">
@@ -56,7 +56,7 @@
         "@type": "WebPage",
         "@id": "https://ggufloader.github.io/run-35b-moe-gguf-8gb-card-32gb-ram.html"
       },
-      "headline": "Running a 35B MoE GGUF on an 8 GB Card and 32 GB of RAM: What Made My PC Slow, and the Settings That Fixed It",
+      "headline": "Running a 35B MoE GGUF on an 8 GB Card and 32 GB RAM",
       "description": "Measured notes on Qwen4 35B A3B UD-Q4_K_M from a GGUF Loader and Jynuu developer: why a 32.77 GiB MoE slows a 32 GB machine, the real KV cache math (20,480 bytes per token), GPU vs CPU-only throughput from 4k to 1M context, the crossover near 300k, and the llama.cpp settings that actually work.",
       "image": {
         "@type": "ImageObject",
@@ -352,7 +352,7 @@
         <a href="blog.html" class="back-link">← Back to Blog</a>
 
         <div class="header">
-            <h1>Running a 35B MoE GGUF on an 8 GB Card and 32 GB of RAM: What Made My PC Slow, and the Settings That Fixed It</h1>
+            <h1>Running a 35B MoE GGUF on an 8 GB Card and 32 GB RAM</h1>
             <div class="subtitle">Measured notes on Qwen4 35B A3B UD-Q4_K_M: the KV cache math, why the GPU stops helping past about 300k context, and the flags that hold up on a normal desktop.</div>
             <div class="updated">📅 December 21, 2026 · Benchmarks &amp; settings · 14 min read · by Hussain Nazary</div>
             <div class="intro">
