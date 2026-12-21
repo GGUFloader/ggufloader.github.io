@@ -418,10 +418,6 @@
                 <h4>Offloading the KV cache to RAM streams it over PCIe</h4>
                 <p>When the cache does not fit in VRAM, the obvious fix is <code>--no-kv-offload</code>. That frees the VRAM, but the engine then moves the whole cache over PCIe for every decoded token. The implied bandwidth is about 30 GB/s at 1M f16 (680 ms for 20 GiB), which is PCIe speed, not DRAM speed. In the probe, moving the KV to RAM cost 41% at 4k (46.3 to 27.3 tok/s); doing both cost 48% (23.9 tok/s).</p>
             </div>
-            <div class="warning-box">
-                <h4>⚠️ And a fourth problem: the screen looked frozen while the model was working</h4>
-                <p>During a long task, an app can sit for minutes with no visible output while the model is actually generating at a steady rate. That was a real bug I found and fixed while building Jynuu: file-body tokens were being collected without being shown until the whole file was finished. The fix was a live "Writing &lt;file&gt;" panel with tokens, tokens per second, elapsed time and the latest lines arriving. If a local tool looks stuck, check the engine log before killing it; 14 tok/s is slow but it is not zero.</p>
-            </div>
         </div>
 
         <div class="content-section">
