@@ -8,7 +8,7 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="GGUF Loader - Local AI Model Loader | Run GGUF Models Offline" />
     <meta property="og:description"
-        content="GGUF Loader is a local model loader for running GGUF models offline: download, load and chat with Mistral, LLaMA and DeepSeek models on Windows, macOS and Linux. The coworker and agent features are now in Jynuu at jynuu.github.io." />
+        content="GGUF Loader is a local model loader for running GGUF models offline: download, load and chat with Mistral, LLaMA and DeepSeek models on Windows, macOS and Linux. The agent is now a separate app, Jynuu, at jynuu.github.io." />
     <meta property="og:url" content="https://ggufloader.github.io/" />
     <meta property="og:image" content="https://ggufloader.github.io/preview.png" />
     <meta property="og:image:width" content="1200" />
@@ -22,7 +22,7 @@
     <meta name="twitter:creator" content="@ggufloader" />
     <meta name="twitter:title" content="GGUF Loader - Local AI Model Loader | Run GGUF Models Offline" />
     <meta name="twitter:description"
-        content="GGUF Loader is a local model loader for running GGUF models offline: download, load and chat with Mistral, LLaMA and DeepSeek models on Windows, macOS and Linux. The coworker and agent features are now in Jynuu at jynuu.github.io." />
+        content="GGUF Loader is a local model loader for running GGUF models offline: download, load and chat with Mistral, LLaMA and DeepSeek models on Windows, macOS and Linux. The agent is now a separate app, Jynuu, at jynuu.github.io." />
     <meta name="twitter:image" content="https://ggufloader.github.io/preview.png" />
     <meta name="twitter:image:alt" content="GGUF Loader - Local AI Inference Engine for GGUF Models" />
 
@@ -55,7 +55,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="GGUF Loader is a local model loader for running GGUF models offline. Download, load and chat with Mistral, LLaMA and DeepSeek GGUF models on Windows, macOS and Linux, with no Python and no internet required. The agent and coworker features are now in Jynuu at jynuu.github.io." />
+        content="GGUF Loader is a local model loader for running GGUF models offline. Download, load and chat with Mistral, LLaMA and DeepSeek GGUF models on Windows, macOS and Linux, with no Python and no internet required. The agent is now a separate app, Jynuu, at jynuu.github.io." />
     <meta name="keywords"
         content="GGUF, GGUF Loader, GGUF models, local AI, local AI agent, inference engine, AI inference engine, local inference, offline AI, run GGUF models, GGUF format, llama.cpp, local AI platform, Mistral GGUF, LLaMA GGUF, DeepSeek GGUF, private AI, GDPR compliant AI, Floating Chat, agentic mode, autonomous AI agent, local language model, LLM inference, quantized models, CPU inference, Windows AI, Mac AI, Linux AI, air-gapped AI, on-premise AI, self-hosted AI, local LLM, GGUF inference, model inference, AI without cloud, no Python AI, drag and drop AI, GGUF runner, local model runner" />
     <meta name="author" content="Hussain Nazary" />
@@ -298,6 +298,177 @@
             color: #495057;
             margin-bottom: 2rem;
             line-height: 1.6;
+        }
+
+        /* Jynuu announcement — the agent from GGUF Loader is now its own app */
+        .jynuu-name {
+            font-weight: 800;
+            color: #4a5bd6;
+        }
+
+        .hero-notice {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+            max-width: 100%;
+            margin: 0 auto 1.25rem;
+            padding: 0.55rem 1rem 0.55rem 0.65rem;
+            background: #ffffff;
+            border: 1px solid #d7def5;
+            border-left: 4px solid #667eea;
+            border-radius: 14px;
+            color: #2c3e50;
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.45;
+            box-shadow: 0 2px 10px rgba(44, 62, 80, 0.06);
+        }
+
+        .hero-notice-label,
+        .jynuu-badge {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 999px;
+            background: #eef1ff;
+            color: #4a5bd6;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hero-actions .cta-button {
+            margin: 0;
+        }
+
+        .cta-button--jynuu {
+            background: #4a5bd6;
+            box-shadow: 0 4px 15px rgba(74, 91, 214, 0.28);
+        }
+
+        .cta-button--jynuu:hover {
+            background: #3d4cc0;
+        }
+
+        .jynuu-announcement {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+            background: #ffffff;
+            border: 1px solid #dbe3f0;
+            border-top: 5px solid #667eea;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(44, 62, 80, 0.10);
+            text-align: center;
+        }
+
+        .jynuu-badge {
+            margin-bottom: 1rem;
+        }
+
+        .jynuu-announcement h2 {
+            margin: 0 0 0.9rem;
+            font-size: clamp(1.45rem, 3vw, 1.9rem);
+            line-height: 1.25;
+            color: #2c3e50;
+        }
+
+        .jynuu-announcement-text {
+            max-width: 760px;
+            margin: 0 auto 1.1rem;
+            color: #495057;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .jynuu-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 1.4rem 0 1.8rem;
+        }
+
+        .jynuu-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 0.8rem 1.6rem;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.02rem;
+            text-decoration: none;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .jynuu-btn .jynuu-name {
+            color: inherit;
+        }
+
+        .jynuu-btn--primary {
+            background: #4a5bd6;
+            border-color: #4a5bd6;
+            color: #ffffff;
+        }
+
+        .jynuu-btn--primary:hover {
+            background: #3d4cc0;
+            border-color: #3d4cc0;
+        }
+
+        .jynuu-btn--secondary {
+            background: #ffffff;
+            border-color: #667eea;
+            color: #4a5bd6;
+        }
+
+        .jynuu-btn--secondary:hover {
+            background: #eef1ff;
+        }
+
+        .jynuu-shot {
+            margin: 0;
+            border: 1px solid #dbe3f0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f4f7fd;
+            box-shadow: 0 10px 26px rgba(44, 62, 80, 0.12);
+        }
+
+        .jynuu-shot img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .jynuu-caption {
+            margin-top: 12px;
+            color: #6c757d;
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        @media (max-width: 575px) {
+            .hero-notice {
+                padding: 0.65rem 0.7rem;
+                font-size: 0.9rem;
+            }
+
+            .jynuu-announcement {
+                padding: 1.75rem 1.15rem;
+                border-radius: 14px;
+            }
         }
 
         /* Philosophy Section - Critical Styles */
@@ -1533,6 +1704,70 @@
                 color: #ffffff !important;
             }
 
+            /* Jynuu announcement in dark mode */
+            .jynuu-name {
+                color: #9db0ff;
+            }
+
+            .hero-notice {
+                background: #1e1e1e;
+                border-color: #333;
+                border-left-color: #667eea;
+                color: #e8e8e8;
+                box-shadow: none;
+            }
+
+            .hero-notice-label,
+            .jynuu-badge {
+                background: #1c2340;
+                color: #a5b4ff;
+            }
+
+            .cta-button--jynuu {
+                background: #5b6ee8;
+            }
+
+            .jynuu-announcement {
+                background: #1e1e1e;
+                border-color: #333;
+                border-top-color: #667eea;
+                box-shadow: none;
+            }
+
+            .jynuu-announcement h2 {
+                color: #ffffff;
+            }
+
+            .jynuu-announcement-text {
+                color: #d6d6d6;
+            }
+
+            .jynuu-btn--primary {
+                background: #5b6ee8;
+                border-color: #5b6ee8;
+                color: #ffffff;
+            }
+
+            .jynuu-btn--secondary {
+                background: #262626;
+                border-color: #667eea;
+                color: #a5b4ff;
+            }
+
+            .jynuu-btn--secondary:hover {
+                background: #1c2340;
+            }
+
+            .jynuu-shot {
+                background: #161616;
+                border-color: #333;
+                box-shadow: none !important;
+            }
+
+            .jynuu-caption {
+                color: #b8b8b8;
+            }
+
             .version-notes-link a {
                 color: #5dade2 !important;
             }
@@ -2415,7 +2650,7 @@
                     <li role="none"><a href="#contact" role="menuitem" aria-label="View contact information">Contact</a>
                     </li>
                     <li role="none"><a href="blog.html" role="menuitem" aria-label="View blog posts">Blog</a></li>
-                    <li role="none"><a href="https://jynuu.github.io/" role="menuitem" target="_blank" rel="noopener" aria-label="Open the Jynuu website">Jynuu ↗</a></li>
+                    <li role="none"><a href="https://jynuu.github.io/" role="menuitem" target="_blank" rel="noopener" aria-label="Open the Jynuu website"><strong class="jynuu-name">Jynuu</strong> ↗</a></li>
                     <li role="none"><a href="need-help.html" role="menuitem" aria-label="Get help running locally">Need Help?</a></li>
                 </ul>
             </div>
@@ -2427,18 +2662,22 @@
         <section class="hero" aria-labelledby="hero-heading">
             <div class="container">
                 <div class="hero-content">
+                    <p class="hero-notice" role="note">
+                        <span class="hero-notice-label">Announcement</span>
+                        <span>The agent from GGUF Loader is now a separate app, <strong class="jynuu-name">Jynuu</strong>.</span>
+                    </p>
                     <h1 id="hero-heading">GGUF Loader</h1>
-                    <p class="hero-subtitle" role="doc-subtitle">🎉 GGUF Loader's coworker is now Jynuu. GGUF Loader continues as the enhanced model loader.</p>
+                    <p class="hero-subtitle">The local AI model loader for Windows, macOS and Linux</p>
                     <p class="hero-description">
-                        Run popular open-source AI models like Mistral, LLaMA, and DeepSeek on Windows, macOS, or Linux.
-                        No Python, no command line, and no internet required. GGUF Loader downloads and loads the model. The coworker that plans tasks, reads files and writes documents is now its own app, Jynuu.
+                        Run open-source AI models like Mistral, LLaMA and DeepSeek on your own computer. No Python, no command line and no internet required. GGUF Loader downloads and loads the model.
+                        The agent that planned tasks, read files, ran commands and wrote documents is now its own app, <strong class="jynuu-name">Jynuu</strong>.
                     </p>
                     <div class="cta-section">
-                        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-                            <a href="https://jynuu.github.io/" class="cta-button" target="_blank" rel="noopener" style="margin: 0; background: #667eea;">
-                                Meet Jynuu, the coworker app →
+                        <div class="hero-actions">
+                            <a href="https://jynuu.github.io/" class="cta-button cta-button--jynuu" target="_blank" rel="noopener">
+                                <span>Visit <strong>Jynuu</strong> →</span>
                             </a>
-                            <a href="need-help.html" class="cta-button" style="margin: 0;">
+                            <a href="need-help.html" class="cta-button">
                                 Having trouble running local AI models?
                             </a>
                         </div>
@@ -2450,20 +2689,20 @@
         <!-- Jynuu Announcement -->
         <section id="jynuu" class="section" style="padding: 2.5rem 0;" aria-labelledby="jynuu-heading">
             <div class="container">
-                <div style="max-width: 980px; margin: 0 auto; background: #fff; border-radius: 18px; padding: 2.25rem 2rem; box-shadow: 0 12px 32px rgba(44, 62, 80, 0.14); border-top: 5px solid #667eea; text-align: center;">
-                    <span style="display: inline-block; background: #eef1ff; color: #4a5bd6; font-weight: 700; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 14px; border-radius: 999px; margin-bottom: 1rem;">Announcement</span>
-                    <h2 id="jynuu-heading" style="margin: 0 0 0.9rem; font-size: 1.9rem; color: #2c3e50; line-height: 1.25;">GGUF Loader's coworker is now Jynuu</h2>
-                    <p style="max-width: 780px; margin: 0 auto 1.1rem; color: #495057; font-size: 1.05rem; line-height: 1.7;">
-                        The agent that planned tasks, read files, ran commands and wrote documents inside GGUF Loader now has its own app, called <strong>Jynuu</strong>. GGUF Loader continues as the enhanced model loader: download a GGUF, load it and chat with it. When you want a coworker that works on the files in a folder, use Jynuu.
+                <div class="jynuu-announcement">
+                    <span class="jynuu-badge">Announcement</span>
+                    <h2 id="jynuu-heading">The agent is now <strong class="jynuu-name">Jynuu</strong></h2>
+                    <p class="jynuu-announcement-text">
+                        The agent that planned tasks, read files, ran commands and wrote documents inside GGUF Loader is now a separate app, called <strong class="jynuu-name">Jynuu</strong>. <strong class="jynuu-name">Jynuu</strong> runs one local model and works on the files in your folder. GGUF Loader continues as the model loader: download a GGUF, load it and chat with it. When you want an agent that works on the files in a folder, use <strong class="jynuu-name">Jynuu</strong>.
                     </p>
-                    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 1.4rem 0 1.8rem;">
-                        <a href="https://jynuu.github.io/" target="_blank" rel="noopener" class="dl-btn" style="display: inline-block; padding: 14px 28px; background: #667eea; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 1.05rem;">Visit Jynuu →</a>
-                        <a href="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html" target="_blank" rel="noopener" class="dl-btn" style="display: inline-block; padding: 14px 28px; background: #fff; color: #4a5bd6; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 1.05rem; border: 2px solid #667eea;">How Jynuu works</a>
+                    <div class="jynuu-actions">
+                        <a href="https://jynuu.github.io/" target="_blank" rel="noopener" class="jynuu-btn jynuu-btn--primary"><span>Visit <strong class="jynuu-name">Jynuu</strong> →</span></a>
+                        <a href="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html" target="_blank" rel="noopener" class="jynuu-btn jynuu-btn--secondary"><span>How <strong class="jynuu-name">Jynuu</strong> works</span></a>
                     </div>
-                    <figure style="margin: 0;">
-                        <img src="jynuu-working.png" alt="Jynuu working on a task: a plan step, a Write file call, and a live Writing release-notes.md panel showing 65 tokens at 12.8 tok/s with the draft text arriving" loading="lazy" style="width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid #e3e8f5; box-shadow: 0 8px 24px rgba(44, 62, 80, 0.12);">
-                        <figcaption style="margin-top: 12px; color: #6c757d; font-size: 0.95rem; line-height: 1.5;">Jynuu 0.1.0 mid-task: the plan step, the Write file call, and the live Writing release-notes.md panel with tokens, tok/s, elapsed time and the draft text as it arrives.</figcaption>
+                    <figure class="jynuu-shot">
+                        <img src="jynuu-app.webp" width="1600" height="850" alt="Jynuu running Qwen4 35B A3B in agent_workspace: drafting and writing invoice.html, then running a command to verify the generated file on disk" loading="lazy">
                     </figure>
+                    <p class="jynuu-caption"><strong class="jynuu-name">Jynuu</strong> running Qwen4 35B A3B in <code>agent_workspace</code>: it drafts and writes <code>invoice.html</code>, then runs a command to confirm the file is complete and self-contained before it answers.</p>
                 </div>
             </div>
         </section>
@@ -2474,7 +2713,7 @@
                 <h2 class="version-heading" style="text-align: center; margin-bottom: 1rem;">🧪 GGUF Loader v2.3.0 — Testing Release</h2>
                 <p class="version-subtitle" style="text-align: center; max-width: 800px; margin: 0 auto 1rem auto;">Released September 11, 2026 · Plan-driven agent, developer-style process UI, auto-load at startup.</p>
                 <blockquote class="version-note version-note--testing" style="text-align: center; padding: 15px 20px; margin: 0 auto 2rem auto; max-width: 800px;">⚠️ <strong>Testing Release:</strong> Temporarily optimized for Gemma 4 12B Instruct Q4_K_M. Universal model support returns next release.</blockquote>
-                <p style="text-align: center; max-width: 800px; margin: 0 auto 1.5rem auto; font-size: 0.98rem; color: #495057;">The plan-driven agent from this release grew into its own app. <a href="https://jynuu.github.io/" target="_blank" rel="noopener" style="color: #4a5bd6; font-weight: 600;">Jynuu</a> is the coworker; GGUF Loader continues as the model loader.</p>
+                <p style="text-align: center; max-width: 800px; margin: 0 auto 1.5rem auto; font-size: 0.98rem; color: #495057;">The plan-driven agent from this release grew into its own app. <a href="https://jynuu.github.io/" target="_blank" rel="noopener" style="color: #4a5bd6; font-weight: 700;"><strong class="jynuu-name">Jynuu</strong></a> is the agent; GGUF Loader continues as the model loader.</p>
 
                 <!-- v2.3.0 Screenshots Carousel -->
                 <div id="screenshot-carousel" style="position: relative; max-width: 900px; margin: 2rem auto; text-align: center;">
@@ -2687,6 +2926,12 @@
                 <h2 id="blog-posts-heading">📚 Latest Blog Posts</h2>
                 <p style="text-align: center; margin-bottom: 2rem; color: #6c757d;">Explore our guides and use cases for local AI automation</p>
                 <div class="blog-scroll-container">
+                    <article class="recommend-card" aria-label="Jynuu 0.1.0 launch announcement">
+                        <div class="recommend-card-tag">🎉 Launch</div>
+                        <h3><a href="jynuu-launch-0-1-0.html"><strong>Jynuu</strong> 0.1.0 Launches — Local Agent on a Core i5-13400 and 32 GB RAM, No GPU</a></h3>
+                        <p>The agent from GGUF Loader is now its own app. Measured at about 15 tokens per second on an i5-13400 with 32 GB RAM and no graphics card, with real folder tasks, 46 tools behind approval and a one-command CPU start.</p>
+                        <a href="jynuu-launch-0-1-0.html" class="recommend-card-link">Read announcement →</a>
+                    </article>
                     <article class="recommend-card" aria-label="New release: Lawyer Assistant">
                         <div class="recommend-card-tag">🚀 New</div>
                         <h3><a href="https://lawyers-assistant.github.io/" target="_blank" rel="noopener">Lawyer Assistant — Free, On-Device Legal AI</a></h3>
