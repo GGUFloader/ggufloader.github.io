@@ -146,7 +146,7 @@
                     <span class="blog-post-tag">Benchmarks</span>
                 </div>
                 <div class="blog-post-excerpt">
-                    <p>Measured notes on Qwen4 35B A3B UD-Q4_K_M: the real KV cache math (20,480 bytes per token), why a 32.77 GiB MoE slows a 32 GB machine, GPU throughput from 40.5 tok/s at 4k down to 3.28 at 1M, CPU-only flat at about 15 tok/s, the crossover near 300k, and the llama.cpp settings that hold up.</p>
+                    <p>Qwen4 35B A3B UD-Q4_K_M (32.77 GiB) on an RTX 4060 8 GB, i5-13400 and 31.7 GiB of RAM: exact llama.cpp flags, all 15 GPU rows and 18 CPU-only rows with every warm run, KV at 20,480 bytes per token, and the ~300k point where CPU-only beats the card.</p>
                 </div>
                 <div class="model-highlight">
                     <h4>Highlights:</h4>

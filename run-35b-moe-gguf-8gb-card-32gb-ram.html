@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Running a 35B MoE GGUF on an 8 GB Card and 32 GB RAM</title>
-    <meta name="description" content="Measured notes on Qwen4 35B A3B UD-Q4_K_M from a GGUF Loader and Jynuu developer: why a 32.77 GiB MoE slows a 32 GB machine, the real KV cache math (20,480 bytes per token), GPU vs CPU-only throughput from 4k to 1M context, the crossover near 300k, and the llama.cpp settings that actually work.">
+    <meta name="description" content="Qwen4 35B A3B UD-Q4_K_M (32.77 GiB) on an RTX 4060 8 GB, i5-13400 and 31.7 GiB RAM: exact llama.cpp flags, all 15 GPU and 18 CPU-only rows with raw warm runs, 20,480 bytes per token KV math, and the ~300k crossover.">
     <meta name="keywords" content="35B MoE GGUF, Qwen4 35B A3B, 8GB GPU, 32GB RAM, llama.cpp settings, KV cache size, KV quantization, q8_0 q4_0, --no-kv-offload, expert cache, CPU-only inference, long context, GGUF Loader, Jynuu, local AI benchmark">
     <meta name="author" content="Hussain Nazary">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -12,7 +12,7 @@
 
     <!-- Open Graph -->
     <meta property="og:title" content="Running a 35B MoE GGUF on an 8 GB Card and 32 GB RAM">
-    <meta property="og:description" content="The weights are 32.77 GiB and the RAM is 31.7 GiB. Here is what that does to a desktop, why the GPU stops helping past about 300k context, and the llama.cpp settings that hold up on this machine.">
+    <meta property="og:description" content="32.77 GiB of weights on 31.7 GiB of RAM and an 8 GB card. Exact flags (-ctk/-ctv, --moe-cache-mib per row), every warm run, and the ~300k point where CPU-only beats the GPU.">
     <meta property="og:image" content="https://ggufloader.github.io/preview.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -34,7 +34,7 @@
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Running a 35B MoE GGUF on an 8 GB Card and 32 GB RAM">
-    <meta name="twitter:description" content="KV at 20,480 bytes per token, GPU from 40.5 tok/s at 4k to 3.28 at 1M, CPU-only flat at about 15 tok/s, and the crossover near 300k. Measured notes for local AI users.">
+    <meta name="twitter:description" content="GPU 40.5 tok/s at 4k down to 3.28 at 1M, CPU-only flat at 15.0 to 15.4, KV at 20,480 bytes per token, crossover near 300k. Exact llama.cpp flags and all 33 rows.">
     <meta name="twitter:image" content="https://ggufloader.github.io/preview.png">
     <meta name="twitter:image:alt" content="Running a 35B MoE GGUF on an 8 GB card and 32 GB of RAM: measured settings">
     <meta name="twitter:site" content="@ggufloader">
@@ -57,7 +57,7 @@
         "@id": "https://ggufloader.github.io/run-35b-moe-gguf-8gb-card-32gb-ram.html"
       },
       "headline": "Running a 35B MoE GGUF on an 8 GB Card and 32 GB RAM",
-      "description": "Measured notes on Qwen4 35B A3B UD-Q4_K_M from a GGUF Loader and Jynuu developer: why a 32.77 GiB MoE slows a 32 GB machine, the real KV cache math (20,480 bytes per token), GPU vs CPU-only throughput from 4k to 1M context, the crossover near 300k, and the llama.cpp settings that actually work.",
+      "description": "Qwen4 35B A3B UD-Q4_K_M (32.77 GiB) on an RTX 4060 8 GB, i5-13400 and 31.7 GiB RAM: exact llama.cpp flags, all 15 GPU and 18 CPU-only rows with raw warm runs, 20,480 bytes per token KV math, and the ~300k crossover.",
       "image": {
         "@type": "ImageObject",
         "url": "https://ggufloader.github.io/preview.png",
@@ -65,7 +65,7 @@
         "height": 630
       },
       "datePublished": "2026-12-21T16:00:00+00:00",
-      "dateModified": "2026-12-21T16:00:00+00:00",
+      "dateModified": "2026-12-21T18:00:00+00:00",
       "author": {
         "@type": "Person",
         "name": "Hussain Nazary",
@@ -79,9 +79,9 @@
           "url": "https://ggufloader.github.io/preview.png"
         }
       },
-      "keywords": ["35B MoE GGUF", "Qwen4 35B A3B", "llama.cpp settings", "KV cache", "8GB GPU", "32GB RAM", "CPU-only inference", "GGUF Loader", "Jynuu"],
+      "keywords": ["35B MoE GGUF", "Qwen4 35B A3B", "llama.cpp settings", "KV cache", "-ctk -ctv", "8GB GPU", "32GB RAM", "CPU-only inference", "GGUF Loader", "Jynuu"],
       "articleSection": "Benchmarks & Settings",
-      "wordCount": 2400,
+      "wordCount": 3900,
       "inLanguage": "en-US"
     }
     </script>
@@ -97,7 +97,7 @@
           "name": "Why does a 35B MoE GGUF feel slow on a 32 GB PC?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Three reasons stack up. The weights are 32.77 GiB for Qwen4 35B A3B UD-Q4_K_M, which is larger than 31.7 GiB of RAM, so the model is memory-mapped from the SSD and experts are paged in as needed. On an 8 GB card the KV cache is allocated from the same VRAM the expert cache needs. And if the KV cache is pushed to system RAM with --no-kv-offload, the engine streams it over PCIe once per token, which is far slower than quantizing it."
+            "text": "Three measured costs. The weights are 32.77 GiB for Qwen4 35B A3B UD-Q4_K_M, more than the 31.7 GiB of RAM, so the model is memory-mapped from the SSD and experts are paged in per token. On an 8 GB card the KV cache and the expert cache share the same VRAM: dropping the expert cache from 4096 MiB to 0 at 4k took the card from 46.3 to 36.6 tok/s, a 21% drop. And --no-kv-offload moves the KV cache to RAM, where the engine streams it over PCIe every token, costing 41% at 4k (46.3 to 27.3 tok/s)."
           }
         },
         {
@@ -105,21 +105,23 @@
           "name": "How large is the KV cache for Qwen4 35B A3B?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "20,480 bytes per token at f16. The model keeps the KV cache on 10 of its 41 layers with n_head_kv = 2 and a head dimension of 256: 2 x 2 x 256 x 2 bytes x 10 layers = 20,480 bytes, plus a fixed 68 MiB recurrent state. That makes 80 MiB at 4k, 1.95 GiB at 100k, 3.91 GiB at 200k and 20.0 GiB at 1M. q8_0 is about 10,880 bytes per token and q4_0 about 5,760."}
+            "text": "20,480 bytes per token at f16. The model keeps KV on 10 of its 41 layers with n_head_kv = 2 and head dimension 256: 2 x 2 x 256 x 2 bytes x 10 = 20,480 bytes, plus a fixed 68 MiB recurrent state. That is 80 MiB at 4,096 tokens, 1.95 GiB at 102,400, 3.91 GiB at 204,800, 9.77 GiB at 512,000 and 20.0 GiB at 1,048,576. q8_0 is 10,880 bytes per token and q4_0 is 5,760."
+          }
         },
         {
           "@type": "Question",
           "name": "Is CPU-only inference faster than the GPU for this model?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Past roughly 300k context, yes. On the test machine the CPU-only path held about 15 tok/s from 4k to 1M, while the GPU path fell to 3.28 tok/s at 1M q4_0 and 1.47 tok/s at 1M f16. At 200k with f16 KV the CPU was 3.2 times faster, at 500k f16 five times faster and at 1M f16 ten times faster. Below 100k the GPU still wins by 1.7 to 2.6 times."}
+            "text": "Past about 300k context, yes. CPU-only held 15.4 to 14.8 tok/s from 4k to 1M, while the GPU fell to 3.28 tok/s at 1M q4_0 and 1.47 at 1M f16. At 200k with f16 KV the CPU was 3.2 times faster (15.0 against 4.7), at 500k 5.0 times (15.4 against 3.1), and at 1M 10.1 times (14.8 against 1.47). Below 100k the card still wins by 1.7 to 2.6 times."
+          }
         },
         {
           "@type": "Question",
           "name": "Should I quantize the KV cache or offload it to system RAM?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Quantize it. At 200k context, f16 KV on the GPU exhausted the card and the load never finished, while q4_0 KV on the GPU ran at 29.3 tok/s. Offloading f16 KV to RAM ran at 4.7 tok/s because the engine moves the cache over PCIe every token. Quantized KV keeps the cache on the card and leaves VRAM for the expert cache."
+            "text": "Quantize it with -ctk q4_0 -ctv q4_0. At 200k context, f16 KV on the card never finished loading (7907 of 8188 MiB), f16 KV in RAM ran at 4.7 tok/s, and q4_0 KV on the card ran at 29.3 tok/s, 6.2 times the offload row. Quantized KV keeps the cache on the card and leaves VRAM for the expert cache."
           }
         },
         {
@@ -127,14 +129,16 @@
           "name": "What llama.cpp settings are recommended for an 8 GB card and 32 GB of RAM?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "For fastest short-context work, GPU with 32k context and f16 KV gives about 30 tok/s. For long documents, GPU with 100k and q8_0 KV gives about 30 tok/s, or 200k with q4_0 KV gives about 29 tok/s. At 500k use CPU-only with q4_0 for about 16 tok/s, and at 1M use CPU-only with q4_0 for about 15 tok/s. With no usable GPU, CPU with 32k and q8_0 gives about 15 tok/s."}
+            "text": "For 4k, GPU with -c 4096 -ctk f16 -ctv f16 --moe-cache-mib 4096 gives 40.5 tok/s. For 32k, GPU f16 with --moe-cache-mib 2859 gives 30.7. For 100k, GPU q8_0 with --moe-cache-mib 3072 gives 30.2. For 200k, GPU q4_0 with --moe-cache-mib 2816 gives 29.3. For 500k, GPU q4_0 with --moe-cache-mib 1280 gives 16.1, the same as CPU-only q4_0. For 1M, CPU-only q4_0 gives 15.0. With no usable GPU, CPU-only with 32k and q8_0 gives 15.1."
+          }
         },
         {
           "@type": "Question",
           "name": "What does --no-kv-offload actually do?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It keeps the KV cache in system RAM instead of VRAM. That frees VRAM for experts, but on the GPU path it means the engine transfers the whole cache over PCIe for every decoded token. The measured implied bandwidth is about 30 GB/s at 1M f16, which is PCIe speed rather than DRAM speed. The same flag is harmless on the CPU-only path, where the cache is already where the compute is."}
+            "text": "It keeps the KV cache in system RAM instead of VRAM. That frees VRAM for experts, but on the GPU path the engine transfers the whole cache over PCIe for every decoded token. The measured implied bandwidth is 30 GB/s at 1M f16 (680 ms for 20 GiB), which is PCIe speed rather than DRAM speed. At 4k it cost 41% (46.3 to 27.3 tok/s). On the CPU-only path the flag is harmless because the cache is already in RAM."
+          }
         }
       ]
     }
@@ -353,20 +357,19 @@
 
         <div class="header">
             <h1>Running a 35B MoE GGUF on an 8 GB Card and 32 GB RAM</h1>
-            <div class="subtitle">Measured notes on Qwen4 35B A3B UD-Q4_K_M: the KV cache math, why the GPU stops helping past about 300k context, and the flags that hold up on a normal desktop.</div>
-            <div class="updated">📅 December 21, 2026 · Benchmarks &amp; settings · 14 min read · by Hussain Nazary</div>
+            <div class="subtitle">Qwen4 35B A3B UD-Q4_K_M, 32.77 GiB of weights, on an RTX 4060, an i5-13400 and 31.7 GiB of RAM. Exact llama.cpp flags, every warm run, and the ~300k point where the CPU beats the card.</div>
+            <div class="updated">📅 December 21, 2026 · Benchmarks &amp; settings · 15 min read · by Hussain Nazary</div>
             <div class="intro">
-                I build local AI tools: GGUF Loader and Jynuu. These are measurements from my own machine, published in full in Jynuu's <code>BENCHMARKS.md</code>, and I am writing them up here because they apply to any 35B-class MoE GGUF on a normal desktop, not only to the app they came from. The short version: the GPU was not the bottleneck I thought it was, and the single most useful flag is the one that quantizes the KV cache instead of offloading it.
+                I build local AI tools: GGUF Loader and Jynuu. This is one model measured on one machine, with the flags written out so you can repeat every row. The raw file is <code>BENCHMARKS.md</code> in the Jynuu repository. The short version: on the card the KV cache is a VRAM budget problem, not an attention-speed problem. At 200k context, <code>-ctk q4_0 -ctv q4_0</code> ran at 29.3 tok/s, f16 KV never finished loading, and <code>--no-kv-offload</code> with f16 KV ran at 4.7 tok/s. Past about 300k, CPU-only beats the card at every KV type.
             </div>
         </div>
 
         <div class="content-section">
-            <h2>🧪 The Setup That Should Not Work</h2>
-            <p>This is a deliberately awkward machine, and it is a very common one: a mid-range gaming PC with 32 GB of RAM and an 8 GB graphics card.</p>
+            <h2>🧪 The Machine and the Model</h2>
             <table class="specs-table">
                 <tr>
                     <th>Component</th>
-                    <th>Specification</th>
+                    <th>Exact value</th>
                 </tr>
                 <tr>
                     <td>GPU</td>
@@ -374,7 +377,7 @@
                 </tr>
                 <tr>
                     <td>RAM</td>
-                    <td>31.7 GiB, 2 x 16 GB DDR5-5600, about 89 GB/s peak</td>
+                    <td>31.7 GiB, 2 × 16 GB DDR5-5600, ~89 GB/s peak</td>
                 </tr>
                 <tr>
                     <td>CPU</td>
@@ -386,45 +389,88 @@
                 </tr>
                 <tr>
                     <td>Model</td>
-                    <td>Qwen4-35B-A3B-UD-Q4_K_M, 32.77 GiB over two GGUF shards</td>
+                    <td>Qwen4-35B-A3B-UD-Q4_K_M, two shards: <code>-00001-of-00002.gguf</code> 23,664,328,800 bytes (22.04 GiB) and <code>-00002-of-00002.gguf</code> 11,520,258,240 bytes (10.73 GiB). Total 35,184,587,040 bytes (32.77 GiB).</td>
                 </tr>
                 <tr>
                     <td>Training context</td>
-                    <td>1,048,576 tokens (1M)</td>
+                    <td><code>n_ctx_train = 1048576</code> (1M)</td>
+                </tr>
+                <tr>
+                    <td>KV layout</td>
+                    <td>41 layers, KV on 10 of them, <code>n_head_kv = 2</code>, head dimension 256</td>
                 </tr>
             </table>
-            <p>Read the first and the last-but-one rows together. The weights are 32.77 GiB and the RAM is 31.7 GiB. The model does not fit in RAM, and it certainly does not fit in an 8 GB card. It runs anyway, because llama.cpp memory-maps the GGUF from the SSD and pages in the experts it needs for each token. That is the first thing to understand: on a machine like this, the model is not "loaded" in the old sense. It streams.</p>
-            <p>The shared flags for every row below were:</p>
-            <pre><code>--load-mode mmap --lazy-mode on -fa on -np 1 --jinja --no-webui
---spec-type draft-mtp --spec-draft-n-max 2</code></pre>
-            <p>The GPU runs added <code>-ngl 99 -t 8 -tb 8 --n-cpu-moe 40</code>, with <code>--moe-cache-mib</code> set per row to whatever VRAM was left after the weights and the KV cache. The CPU-only runs used <code>--device none -ngl 0 --no-kv-offload --no-op-offload -t 10 -tb 10</code>. Each row is three or four warm generations of one fixed prompt after the model reports loaded, so cold page cache does not pollute the number.</p>
+            <p>The weights are 32.77 GiB and the RAM is 31.7 GiB, so the model does not fit in RAM. It is also 4.0 times the 8 GB card. On both paths the GGUF is memory-mapped from the SSD and the engine pages in the experts each token needs. The model is never fully resident on either path.</p>
         </div>
 
         <div class="content-section">
-            <h2>🐢 What Was Actually Making the PC Slow</h2>
-            <p>"Slow" is three different problems wearing one word. Separating them is most of the work.</p>
+            <h2>📏 How the Rows Were Measured</h2>
+            <p>Every row in the two tables changes only context length and KV type. The shared flags were:</p>
+            <pre><code>--load-mode mmap --lazy-mode on -fa on -np 1 --jinja --no-webui
+--spec-type draft-mtp --spec-draft-n-max 2</code></pre>
+            <ul>
+                <li>One fixed short prompt, <code>cache_prompt: false</code>. Each row is 3 or 4 generations started after the model reports loaded. The first generation after a fresh load is always slowest because the page cache is cold, so every table lists all warm runs and bolds the best one.</li>
+                <li>Decode rate is <code>predicted_per_second</code> from the engine's own timings, not a stopwatch around a UI.</li>
+                <li>All rows in the two main tables decode from position ~30. The cache is allocated at full context size, but attention never reads deep into it. That prices the allocation, not deep-context attention. The 31,201-token depth test further down is the one exception.</li>
+                <li>KV sizes are calculated from the header, not measured: <code>2 × n_head_kv × head_dim × bytes × kv_layers</code>.</li>
+            </ul>
+        </div>
+
+        <div class="content-section">
+            <h2>⌨️ The Exact Command Lines</h2>
+            <p>GPU rows. Four values change per row: <code>-c</code>, <code>-ctk</code>, <code>-ctv</code> and <code>--moe-cache-mib</code>. This is the 32k f16 row:</p>
+            <pre><code>llama-server -m Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf ^
+  -c 32768 -ctk f16 -ctv f16 -fa on -np 1 --jinja --no-webui ^
+  --load-mode mmap --lazy-mode on ^
+  --spec-type draft-mtp --spec-draft-n-max 2 ^
+  -ngl 99 -t 8 -tb 8 --n-cpu-moe 40 --moe-cache-mib 2859</code></pre>
+            <p>Rows whose KV location is RAM add <code>--no-kv-offload</code>. Without it the engine over-commits VRAM and never finishes loading: at 200k f16 it sat at 7907 of 8188 MiB and hung.</p>
+            <p>CPU-only rows use no <code>--n-cpu-moe</code> and no <code>--moe-cache-mib</code>, because with <code>-ngl 0</code> there is no device to keep experts out of or to cache them into. <code>-t 10</code> is the physical core count; the E-cores are slower per core and the engine does not tell them apart.</p>
+            <pre><code>llama-server -m Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf ^
+  -c 32768 -ctk q8_0 -ctv q8_0 -fa on -np 1 --jinja --no-webui ^
+  --load-mode mmap --lazy-mode on ^
+  --spec-type draft-mtp --spec-draft-n-max 2 ^
+  --device none -ngl 0 --no-kv-offload --no-op-offload -t 10 -tb 10</code></pre>
+            <p><code>-ctk</code> and <code>-ctv</code> set the K and V cache types (f16, q8_0 or q4_0). They decide almost every row below. Jynuu 0.1.0 never sends them, which is one of the gaps listed at the end.</p>
+        </div>
+
+        <div class="content-section">
+            <h2>🐢 What "Slow" Actually Was: Three Causes, Three Probes</h2>
+            <p>"Slow" was three separate costs. Three probes at a fixed 4k context, run back to back, separate them. Absolute values sit about 14% above the 4k row in the main table because the machine drifts between sessions; only the ratios matter.</p>
+            <table class="specs-table">
+                <tr>
+                    <th>Configuration</th>
+                    <th>tok/s</th>
+                    <th>Change against the row above it</th>
+                </tr>
+                <tr><td>KV on GPU, cache 4096 MiB</td><td>46.3</td><td>baseline</td></tr>
+                <tr><td>KV on GPU, cache 0</td><td>36.6</td><td>-21%: the expert cache buys 1.27×</td></tr>
+                <tr><td>KV in RAM (<code>--no-kv-offload</code>), cache 4096 MiB</td><td>27.3</td><td>-41% against baseline: KV location</td></tr>
+                <tr><td>KV in RAM, cache 0</td><td>23.9</td><td>-48% against baseline: both together</td></tr>
+                <tr><td>32k, KV in RAM, cache 2859 MiB</td><td>17.5</td><td>-36% against 27.3: 640 MiB of KV instead of 80 MiB</td></tr>
+            </table>
             <div class="model-card">
                 <span class="badge badge-top">Cause 1</span>
                 <h4>The weights are bigger than the RAM</h4>
-                <p>32.77 GiB of weights on a 31.7 GiB machine means every expert that is not cached somewhere has to come from the SSD. A 35B MoE with about 3B active parameters per token is efficient in compute, but it still has 35 billion parameters of weights on disk. The disk and the page cache decide how fast it starts and how long the first generation takes; the GPU does not help with that at all.</p>
+                <p>32.77 GiB of weights on a 31.7 GiB machine. Every expert not already in the page cache has to come from the SSD, and the card cannot hold them either. A 35B MoE activates about 3B parameters per token, but all 35B have to exist on disk.</p>
             </div>
             <div class="model-card">
                 <span class="badge badge-fast">Cause 2</span>
-                <h4>On the card, the KV cache eats the expert cache</h4>
-                <p>VRAM is shared between the experts you can keep on the card and the KV cache that holds the conversation. Every MiB of KV is a MiB of experts that now comes from RAM. At 4k context with a 4,096 MiB expert cache, the card ran at 46.3 tok/s in a probe run; setting the cache to 0 dropped it to 36.6 tok/s, a 26% loss. That is before any long-context attention cost.</p>
+                <h4>On the card, every MiB of KV cache is a MiB of experts that now comes from RAM</h4>
+                <p>At 4k, dropping the expert cache from 4096 MiB to 0 took the card from 46.3 to 36.6 tok/s. The f16 KV cache is only 80 MiB at 4k, but 1.95 GiB at 100k, 3.91 GiB at 200k, and larger than the whole card at 500k.</p>
             </div>
             <div class="model-card">
                 <span class="badge badge-tiny">Cause 3</span>
-                <h4>Offloading the KV cache to RAM streams it over PCIe</h4>
-                <p>When the cache does not fit in VRAM, the obvious fix is <code>--no-kv-offload</code>. That frees the VRAM, but the engine then moves the whole cache over PCIe for every decoded token. The implied bandwidth is about 30 GB/s at 1M f16 (680 ms for 20 GiB), which is PCIe speed, not DRAM speed. In the probe, moving the KV to RAM cost 41% at 4k (46.3 to 27.3 tok/s); doing both cost 48% (23.9 tok/s).</p>
+                <h4><code>--no-kv-offload</code> streams the cache over PCIe once per token</h4>
+                <p>It frees VRAM for experts, but the engine then moves the whole allocation across PCIe for every decoded token. The implied bandwidth is 30 GB/s at 1M f16 (680 ms for 20 GiB), 30 GB/s at 500k (322 ms for 9.77 GiB) and 18 GB/s at 200k. Those are PCIe numbers, not DRAM numbers. At 4k it cost 41% (46.3 to 27.3 tok/s).</p>
             </div>
         </div>
 
         <div class="content-section">
             <h2>🧮 The KV Cache Math You Can Do Before Launching</h2>
-            <p>Qwen4 35B A3B is a mixture-of-experts model with 41 layers, and it keeps the KV cache on only 10 of them. Each of those layers has <code>n_head_kv = 2</code> and a head dimension of 256. At f16 that works out to:</p>
+            <p>Qwen4 35B A3B has 41 layers and keeps the KV cache on only 10 of them. Each of those layers has <code>n_head_kv = 2</code> and a head dimension of 256. At f16 that is:</p>
             <pre><code>2 (K and V) x 2 heads x 256 dims x 2 bytes x 10 layers = 20,480 bytes per token</code></pre>
-            <p>Add a fixed 68 MiB recurrent state and that is the whole cache. It is a tiny number for a 35B-class model, and it is the reason a 32.77 GiB model can still be pushed to very long contexts on a 31.7 GiB machine. Quantized types scale from the same block size: q8_0 stores 34 bytes per 32 elements against f16's 64, and q4_0 stores 18.</p>
+            <p>Add a fixed 68 MiB recurrent state and that is the whole cache. Quantized types scale from the same 32-element block: q8_0 stores 34 bytes per block against f16's 64 (10,880 bytes per token), and q4_0 stores 18 (5,760 bytes per token).</p>
             <table class="specs-table">
                 <tr>
                     <th>Context</th>
@@ -432,142 +478,190 @@
                     <th>q8_0</th>
                     <th>q4_0</th>
                 </tr>
-                <tr><td>4k</td><td>80 MiB</td><td>42 MiB</td><td>22 MiB</td></tr>
-                <tr><td>32k</td><td>640 MiB</td><td>340 MiB</td><td>180 MiB</td></tr>
-                <tr><td>100k</td><td>1.95 GiB</td><td>1.04 GiB</td><td>0.55 GiB</td></tr>
-                <tr><td>200k</td><td>3.91 GiB</td><td>2.08 GiB</td><td>1.10 GiB</td></tr>
-                <tr><td>500k</td><td>9.77 GiB</td><td>5.19 GiB</td><td>2.75 GiB</td></tr>
-                <tr><td>1M</td><td>20.0 GiB</td><td>10.6 GiB</td><td>5.62 GiB</td></tr>
+                <tr><td>4,096</td><td>80 MiB</td><td>42 MiB</td><td>22 MiB</td></tr>
+                <tr><td>32,768</td><td>640 MiB</td><td>340 MiB</td><td>180 MiB</td></tr>
+                <tr><td>102,400</td><td>1.95 GiB</td><td>1.04 GiB</td><td>0.55 GiB</td></tr>
+                <tr><td>204,800</td><td>3.91 GiB</td><td>2.08 GiB</td><td>1.10 GiB</td></tr>
+                <tr><td>512,000</td><td>9.77 GiB</td><td>5.19 GiB</td><td>2.75 GiB</td></tr>
+                <tr><td>1,048,576</td><td>20.0 GiB</td><td>10.6 GiB</td><td>5.62 GiB</td></tr>
             </table>
-            <p>The arithmetic generalises. For any GGUF, read the KV layer count, <code>n_head_kv</code> and the head dimension from the header, multiply them by 4 bytes (f16 K and V), and you have the cost per token. If the result is far below the dense-model rule of thumb, you are probably looking at a hybrid or MoE architecture that keeps KV on a subset of layers, and long context will be cheaper than you expect.</p>
+            <p>The same arithmetic works for any GGUF. Read the KV layer count, <code>n_head_kv</code> and the head dimension from the header with <code>gguf_dump</code> or any GGUF inspector, multiply by 4 bytes for f16 K and V, and multiply by the context you want. If the result is far below the dense-model rule of thumb, the model keeps KV on a subset of layers and long context is cheaper than you would expect.</p>
         </div>
 
         <div class="content-section">
-            <h2>🎮 The GPU Table: Fast Until the Card Runs Out of Room</h2>
-            <p>Here is the GPU table, trimmed to the rows that tell the story. The full table has 14 rows, including every KV type at every context.</p>
+            <h2>🎮 GPU Results: All 15 Rows</h2>
+            <p>Every GPU row. The warm runs column lists each measured generation; the bold value is the best one.</p>
             <table class="specs-table">
                 <tr>
-                    <th>Context</th>
-                    <th>KV type</th>
+                    <th>-c</th>
+                    <th>-ctk / -ctv</th>
+                    <th>KV size</th>
                     <th>KV location</th>
-                    <th>Expert cache</th>
-                    <th>tok/s (best warm run)</th>
+                    <th>--moe-cache-mib</th>
+                    <th>Warm runs (tok/s)</th>
+                    <th>Best</th>
                 </tr>
-                <tr><td>4k</td><td>f16</td><td>GPU</td><td>4096 MiB</td><td><strong>40.5</strong></td></tr>
-                <tr><td>32k</td><td>f16</td><td>GPU</td><td>2859 MiB</td><td><strong>30.7</strong></td></tr>
-                <tr><td>100k</td><td>f16</td><td>GPU</td><td>2048 MiB</td><td>24.8</td></tr>
-                <tr><td>100k</td><td>q8_0</td><td>GPU</td><td>3072 MiB</td><td><strong>30.2</strong></td></tr>
-                <tr><td>200k</td><td>f16</td><td>GPU</td><td>256 MiB</td><td>load never finished (VRAM exhausted)</td></tr>
-                <tr><td>200k</td><td>f16</td><td>RAM</td><td>256 MiB</td><td>4.7</td></tr>
-                <tr><td>200k</td><td>q4_0</td><td>GPU</td><td>2816 MiB</td><td><strong>29.3</strong></td></tr>
-                <tr><td>500k</td><td>f16</td><td>RAM</td><td>0</td><td>3.1</td></tr>
-                <tr><td>500k</td><td>q4_0</td><td>GPU</td><td>1280 MiB</td><td><strong>16.1</strong></td></tr>
-                <tr><td>1M</td><td>f16</td><td>RAM</td><td>0</td><td>1.47</td></tr>
-                <tr><td>1M</td><td>q8_0</td><td>RAM</td><td>0</td><td>2.50</td></tr>
-                <tr><td>1M</td><td>q4_0</td><td>RAM</td><td>0</td><td><strong>3.28</strong></td></tr>
+                <tr><td>4,096</td><td>f16</td><td>80 MiB</td><td>GPU</td><td>4096</td><td>36.1 / 38.9 / 38.4 / 40.5</td><td><strong>40.5</strong></td></tr>
+                <tr><td>32,768</td><td>f16</td><td>640 MiB</td><td>GPU</td><td>2859</td><td>28.9 / 30.7 / 30.4</td><td><strong>30.7</strong></td></tr>
+                <tr><td>102,400</td><td>f16</td><td>1.95 GiB</td><td>GPU</td><td>2048</td><td>17.0 / 23.6 / 24.8</td><td>24.8</td></tr>
+                <tr><td>102,400</td><td>q8_0</td><td>1.04 GiB</td><td>GPU</td><td>3072</td><td>25.8 / 30.0 / 28.6 / 30.2</td><td><strong>30.2</strong></td></tr>
+                <tr><td>102,400</td><td>q4_0</td><td>0.55 GiB</td><td>GPU</td><td>3584</td><td>24.4 / 21.5 / 26.3 / 29.3</td><td>29.3</td></tr>
+                <tr><td>204,800</td><td>f16</td><td>3.91 GiB</td><td>GPU</td><td>256</td><td>n/a, load never finished (7907 of 8188 MiB)</td><td>n/a</td></tr>
+                <tr><td>204,800</td><td>f16</td><td>3.91 GiB</td><td>RAM</td><td>256</td><td>3.9 / 4.4 / 4.7</td><td>4.7</td></tr>
+                <tr><td>204,800</td><td>q8_0</td><td>2.08 GiB</td><td>GPU</td><td>2048</td><td>20.0 / 24.1 / 24.9 / 26.3</td><td>26.3</td></tr>
+                <tr><td>204,800</td><td>q4_0</td><td>1.10 GiB</td><td>GPU</td><td>2816</td><td>24.2 / 29.3 / 28.7 / 27.4</td><td><strong>29.3</strong></td></tr>
+                <tr><td>512,000</td><td>f16</td><td>9.77 GiB</td><td>RAM</td><td>0</td><td>2.9 / 3.0 / 3.1</td><td>3.1</td></tr>
+                <tr><td>512,000</td><td>q8_0</td><td>5.19 GiB</td><td>RAM</td><td>0</td><td>3.9 / 4.2 / 4.4</td><td>4.4</td></tr>
+                <tr><td>512,000</td><td>q4_0</td><td>2.75 GiB</td><td>GPU</td><td>1280</td><td>13.6 / 13.9 / 16.1</td><td><strong>16.1</strong></td></tr>
+                <tr><td>1,048,576</td><td>f16</td><td>20.0 GiB</td><td>RAM</td><td>0</td><td>1.46 / 1.47</td><td>1.47</td></tr>
+                <tr><td>1,048,576</td><td>q8_0</td><td>10.6 GiB</td><td>RAM</td><td>0</td><td>2.10 / 2.50 / 2.24</td><td>2.50</td></tr>
+                <tr><td>1,048,576</td><td>q4_0</td><td>5.62 GiB</td><td>RAM</td><td>0</td><td>2.87 / 3.28 / 3.04</td><td><strong>3.28</strong></td></tr>
             </table>
-            <p>Two rows matter more than the rest. At 200k with f16 KV, the load never completed: the card sat at 7907 of 8188 MiB and the engine hung. With the KV cache pushed to system RAM, the same request loaded but ran at 4.7 tok/s. Quantize the KV to q4_0 instead and the same 200k context runs at 29.3 tok/s with the cache still on the card. That is a 6x swing from one setting.</p>
-            <p>The reason is not the one you would guess. It is tempting to say attention reads the whole cache each token, so speed falls with context. At position ~30 nothing is reading the deep part of the cache yet, and the CPU table below proves it: 20 GiB per token would take 225 ms at DDR5's 89 GB/s peak, yet the 1M f16 CPU row finishes a token in 67 ms. The card is not paying for attention. It is paying for the expert cache it gave up, and for the PCIe transfer once the cache lives in RAM.</p>
+            <p>Three rows at 200k tell the whole story. With f16 KV on the card, the load never completed: VRAM reached 7907 of 8188 MiB and the engine hung. The same f16 KV pushed to system RAM with <code>--no-kv-offload</code> loaded and ran at 4.7 tok/s. Changing one flag pair to <code>-ctk q4_0 -ctv q4_0</code> kept the cache on the card and ran at 29.3 tok/s, which is 6.2 times the offload row.</p>
+            <p>Why the card slows down is not attention. At position ~30 nothing is reading the deep part of the cache yet. The CPU table proves the point: reading 20 GiB per token would take 225 ms at DDR5's 89 GB/s peak, yet the 1M f16 CPU row finishes a token in 67 ms. The card is not paying for attention. It is paying for the expert cache it gave up, and for the PCIe transfer once the cache lives in RAM.</p>
         </div>
 
         <div class="content-section">
-            <h2>💻 The CPU Table: Flat at About 15 tok/s</h2>
-            <p>Same prompt, same engine build, same 32.77 GiB of weights paged from the same SSD, no GPU at all.</p>
+            <h2>💻 CPU-Only Results: All 18 Rows</h2>
+            <p>No device at all. Same prompt, same engine build, same 32.77 GiB of weights paged from the same SSD. The last two columns compare with the best GPU row at the same context and KV type; a ratio below 1.0 means CPU-only was faster.</p>
             <table class="specs-table">
                 <tr>
-                    <th>Context</th>
-                    <th>f16</th>
-                    <th>q8_0</th>
-                    <th>q4_0</th>
+                    <th>-c</th>
+                    <th>-ctk / -ctv</th>
+                    <th>KV size</th>
+                    <th>Warm runs (tok/s)</th>
+                    <th>Best</th>
+                    <th>GPU best, same config</th>
+                    <th>GPU ÷ CPU</th>
                 </tr>
-                <tr><td>4k</td><td>15.4</td><td>15.3</td><td>14.9</td></tr>
-                <tr><td>32k</td><td>14.4</td><td>15.1</td><td>14.6</td></tr>
-                <tr><td>100k</td><td>14.8</td><td>15.3</td><td>15.0</td></tr>
-                <tr><td>200k</td><td>15.0</td><td>14.8</td><td>15.0</td></tr>
-                <tr><td>500k</td><td>15.4</td><td>15.3</td><td>16.1</td></tr>
-                <tr><td>1M</td><td>14.8</td><td>14.9</td><td>15.0</td></tr>
+                <tr><td>4,096</td><td>f16</td><td>80 MiB</td><td>12.0 / 14.1 / 15.4</td><td><strong>15.4</strong></td><td>40.5</td><td>2.6×</td></tr>
+                <tr><td>4,096</td><td>q8_0</td><td>42 MiB</td><td>15.2 / 15.3 / 14.3</td><td>15.3</td><td>n/a</td><td>n/a</td></tr>
+                <tr><td>4,096</td><td>q4_0</td><td>22 MiB</td><td>14.9 / 14.7 / 14.8</td><td>14.9</td><td>n/a</td><td>n/a</td></tr>
+                <tr><td>32,768</td><td>f16</td><td>640 MiB</td><td>12.7 / 14.2 / 14.4</td><td>14.4</td><td>30.7</td><td>2.1×</td></tr>
+                <tr><td>32,768</td><td>q8_0</td><td>340 MiB</td><td>15.1 / 15.1 / 15.1</td><td><strong>15.1</strong></td><td>n/a</td><td>n/a</td></tr>
+                <tr><td>32,768</td><td>q4_0</td><td>180 MiB</td><td>14.6 / 14.2 / 14.1</td><td>14.6</td><td>n/a</td><td>n/a</td></tr>
+                <tr><td>102,400</td><td>f16</td><td>1.95 GiB</td><td>14.8 / 14.7 / 14.8</td><td>14.8</td><td>24.8</td><td>1.7×</td></tr>
+                <tr><td>102,400</td><td>q8_0</td><td>1.04 GiB</td><td>15.2 / 15.2 / 15.3</td><td><strong>15.3</strong></td><td>30.2</td><td>2.0×</td></tr>
+                <tr><td>102,400</td><td>q4_0</td><td>0.55 GiB</td><td>14.8 / 15.0 / 15.0</td><td>15.0</td><td>29.3</td><td>2.0×</td></tr>
+                <tr><td>204,800</td><td>f16</td><td>3.91 GiB</td><td>14.9 / 15.0 / 15.0</td><td><strong>15.0</strong></td><td>4.7</td><td><strong>0.31×</strong></td></tr>
+                <tr><td>204,800</td><td>q8_0</td><td>2.08 GiB</td><td>14.8 / 14.6 / 14.8</td><td>14.8</td><td>26.3</td><td>1.8×</td></tr>
+                <tr><td>204,800</td><td>q4_0</td><td>1.10 GiB</td><td>15.0 / 14.9 / 14.8</td><td>15.0</td><td>29.3</td><td>2.0×</td></tr>
+                <tr><td>512,000</td><td>f16</td><td>9.77 GiB</td><td>15.4 / 15.4</td><td><strong>15.4</strong></td><td>3.1</td><td><strong>0.20×</strong></td></tr>
+                <tr><td>512,000</td><td>q8_0</td><td>5.19 GiB</td><td>15.1 / 15.3</td><td>15.3</td><td>4.4</td><td><strong>0.29×</strong></td></tr>
+                <tr><td>512,000</td><td>q4_0</td><td>2.75 GiB</td><td>16.1 / 16.1</td><td><strong>16.1</strong></td><td>16.1</td><td>1.0×</td></tr>
+                <tr><td>1,048,576</td><td>f16</td><td>20.0 GiB</td><td>14.6 / 14.8</td><td>14.8</td><td>1.47</td><td><strong>0.10×</strong></td></tr>
+                <tr><td>1,048,576</td><td>q8_0</td><td>10.6 GiB</td><td>14.9 / 14.8</td><td>14.9</td><td>2.50</td><td><strong>0.17×</strong></td></tr>
+                <tr><td>1,048,576</td><td>q4_0</td><td>5.62 GiB</td><td>14.0 / 15.0</td><td>15.0</td><td>3.28</td><td><strong>0.22×</strong></td></tr>
             </table>
-            <p>From 4k to 1M, a 256-fold change in context, CPU-only throughput moves from 15.4 to 14.8 tok/s, a 4% difference with 20 GiB of KV cache allocated on a 31.7 GiB machine. The KV type does not matter either: the best row in each context is whichever type won by noise.</p>
-            <p>Because that table decodes from position ~30, it cannot say whether q8_0 or q4_0 hurts once the cache is full. One more test covers it: a 31,201-token prompt prefilled once and then re-sent with <code>cache_prompt: true</code>, so every measured token is generated with the whole cache filled and attention reading all of it. f16 drops 6% from depth 0 to depth 31k (15.4 to 14.46 tok/s). q8_0 lands at 14.41 and q4_0 at 14.70. All three sit within 2% of each other. Prefill ran at 38 to 41 tok/s, which is 13 minutes per KV type to fill 31k tokens on this CPU, and that is the honest cost of a long conversation here.</p>
-            <p>The bandwidth math explains the flatness. Filling the cache should have made a bandwidth-bound path move 36% more bytes per token (620 MiB of KV on top of about 1.7 GiB of active experts) and cost roughly a quarter of its speed. It lost 6%, because 1.7 GiB in 65 ms is 26 GB/s against an 89 GB/s peak. The extra KV traffic hides in the headroom. CPU decode here is bound by per-token overhead and by gathering 8 of 256 experts, not by bytes moved.</p>
+            <p>From 4k to 1M, a 256-fold change in context, CPU-only throughput moves from 15.4 to 14.8 tok/s. That is 4%, with 20 GiB of KV cache allocated on a 31.7 GiB machine. The KV type does not matter either: in every context the best row is whichever type won by noise. CPU-only was faster than the card in 7 of the 15 rows that have a GPU comparison.</p>
+            <h3 style="color:#2c3e50; margin:25px 0 12px;">CPU-only at depth: does the KV type hurt once the cache is full?</h3>
+            <p>The table above decodes from position ~30, where the cache is allocated but never read. This test answers the question directly. A 31,201-token prompt is prefilled once, then re-sent with <code>cache_prompt: true</code>, so every measured token is generated with the whole cache filled and attention reading all of it.</p>
+            <table class="specs-table">
+                <tr>
+                    <th>KV type</th>
+                    <th>Depth</th>
+                    <th>Prefill</th>
+                    <th>Warm runs (tok/s)</th>
+                    <th>Median</th>
+                    <th>Depth 0, same type</th>
+                </tr>
+                <tr><td>f16</td><td>31,201</td><td>38.3 tok/s</td><td>12.8 / 14.5 / 14.4 / 15.6</td><td><strong>14.46</strong></td><td>15.4</td></tr>
+                <tr><td>q8_0</td><td>31,201</td><td>41.4 tok/s</td><td>12.7 / 14.4 / 14.4 / 14.4</td><td>14.41</td><td>15.3</td></tr>
+                <tr><td>q4_0</td><td>31,201</td><td>39.2 tok/s</td><td>12.8 / 14.6 / 14.8 / 14.8</td><td><strong>14.70</strong></td><td>14.9</td></tr>
+            </table>
+            <p>Prefill is the expensive half of this test: 13 minutes per KV type at 38 to 41 tok/s to fill 31k tokens on this CPU. Once filled, the cache changes almost nothing. f16 drops 6% from depth 0 to depth 31k (15.4 to 14.46), and the three types land within 2% of each other. A bandwidth-bound path would have had to move 36% more bytes per token, 620 MiB of KV on top of about 1.7 GiB of active experts, and would have lost roughly a quarter of its speed. It lost 6%. 1.7 GiB in 65 ms is 26 GB/s against an 89 GB/s peak, so CPU decode here is bound by per-token overhead and by gathering 8 of 256 experts, not by bytes moved.</p>
         </div>
 
         <div class="content-section">
             <h2>📈 Where the Crossover Is</h2>
-            <p>Put the two tables side by side and the shape is clear. Below 100k the card still wins by 1.7 to 2.6 times, because about 4 GB of expert cache on the GPU is worth more than the bandwidth the CPU saves. Then the expert cache runs out. At 200k with f16 KV the CPU is 3.2 times faster than the card. At 500k f16 it is 5.0 times faster. At 1M f16 it is 10.1 times faster. Even at 1M q4_0, where the GPU is at its best, 3.28 tok/s on the card loses to 15.0 tok/s on the CPU.</p>
-            <p>The crossover sits around 300k. A 35B MoE on an 8 GB card is, past that point, better off with no GPU at all. That is the single most useful finding in the whole file, and it is not obvious from any spec sheet.</p>
+            <p>Below 100k the card wins by 1.7 to 2.6 times, because about 4 GB of expert cache on the GPU is worth more than the bandwidth the CPU saves. Then the expert cache runs out. At 200k with f16 KV the CPU is 3.2 times faster (15.0 against 4.7 tok/s). At 500k f16 it is 5.0 times faster (15.4 against 3.1). At 1M f16 it is 10.1 times faster (14.8 against 1.47). Even at 1M q4_0, where the card is at its best, 3.28 tok/s loses to 15.0 tok/s on the CPU. At 500k q4_0 the two paths tie at 16.1 tok/s.</p>
+            <p>The crossover is where the expert cache reaches zero, around 300k context on this card. Past that point a 35B MoE on an 8 GB card is faster with no GPU at all.</p>
         </div>
 
         <div class="content-section">
             <h2>⚙️ The Settings That Work on This Machine</h2>
+            <p>Each row is the same GPU command shown earlier, with these four values swapped in, or the CPU-only command for the last two rows.</p>
             <table class="specs-table">
                 <tr>
                     <th>Want</th>
-                    <th>Use</th>
-                    <th>Expect</th>
+                    <th>Path</th>
+                    <th>-c</th>
+                    <th>-ctk / -ctv</th>
+                    <th>--moe-cache-mib</th>
+                    <th>Measured best</th>
                 </tr>
-                <tr><td>Fastest, agent history fits</td><td>GPU, 32k, f16</td><td>~30 tok/s</td></tr>
-                <tr><td>Long document, still fast</td><td>GPU, 100k, q8_0</td><td>~30 tok/s</td></tr>
-                <tr><td>Very long document</td><td>GPU, 200k, q4_0</td><td>~29 tok/s</td></tr>
-                <tr><td>500k</td><td>CPU only, q4_0</td><td>~16 tok/s</td></tr>
-                <tr><td>Maximum context (1M)</td><td>CPU only, q4_0</td><td>~15 tok/s</td></tr>
-                <tr><td>No usable GPU</td><td>CPU, 32k, q8_0</td><td>~15 tok/s</td></tr>
+                <tr><td>Fastest, short context</td><td>GPU</td><td>4096</td><td>f16</td><td>4096</td><td>40.5 tok/s</td></tr>
+                <tr><td>Fastest, agent history fits</td><td>GPU</td><td>32768</td><td>f16</td><td>2859</td><td>30.7 tok/s</td></tr>
+                <tr><td>Long document, still fast</td><td>GPU</td><td>102400</td><td>q8_0</td><td>3072</td><td>30.2 tok/s</td></tr>
+                <tr><td>Very long document</td><td>GPU</td><td>204800</td><td>q4_0</td><td>2816</td><td>29.3 tok/s</td></tr>
+                <tr><td>500k</td><td>GPU</td><td>512000</td><td>q4_0</td><td>1280</td><td>16.1 tok/s</td></tr>
+                <tr><td>500k</td><td>CPU only</td><td>512000</td><td>q4_0</td><td>n/a</td><td>16.1 tok/s</td></tr>
+                <tr><td>Maximum context (1M)</td><td>CPU only</td><td>1048576</td><td>q4_0</td><td>n/a</td><td>15.0 tok/s</td></tr>
+                <tr><td>No usable GPU</td><td>CPU only</td><td>32768</td><td>q8_0</td><td>n/a</td><td>15.1 tok/s</td></tr>
             </table>
-            <p>On the CPU path the KV type is a RAM decision, not a speed decision. q4_0 at 1M saves 14.9 GiB over f16 and costs 1% of throughput, measured both at position 0 and with 31,201 tokens of real context behind it.</p>
+            <p>On the CPU path the KV type is a RAM decision, not a speed decision. q4_0 at 1M saves 14.9 GiB over f16 and costs about 1% of throughput, measured both at position 0 and with 31,201 tokens of real context behind it.</p>
             <div class="model-card top-pick">
                 <span class="badge badge-top">Rule of thumb</span>
-                <h4>Quantize the KV cache; do not offload it</h4>
-                <p>On an 8 GB card, f16 KV at 200k did not load at all. The same context with q4_0 KV ran at 29.3 tok/s. Moving f16 KV to RAM loaded, but at 4.7 tok/s. The pattern repeats at every context above 32k: the KV type decides how much VRAM is left for experts, and the expert cache is worth 26% by itself at 4k.</p>
+                <h4>Quantize the KV cache with <code>-ctk</code>/<code>-ctv</code>; do not offload it with <code>--no-kv-offload</code></h4>
+                <p>On an 8 GB card at 200k, f16 KV on the card did not load (7907 of 8188 MiB), f16 KV in RAM ran at 4.7 tok/s, and q4_0 KV on the card ran at 29.3 tok/s. Above 32k the KV type decides how much VRAM is left for experts, and the expert cache alone is worth 1.27 times at 4k.</p>
             </div>
         </div>
 
         <div class="content-section">
-            <h2>📋 Rules of Thumb for Any 35B MoE GGUF</h2>
-            <p>These are the checks I would run on any machine before blaming the model or the app:</p>
+            <h2>📋 Eight Checks for Any 35B MoE GGUF</h2>
+            <p>Run these in order on your own machine before blaming the model or the app:</p>
             <ol>
-                <li><strong>Compare weights to RAM first.</strong> If the GGUF is larger than RAM, the model is memory-mapped from disk and the first generation will be slow while the page cache warms. Plan for it, and use <code>--load-mode mmap --lazy-mode on</code>.</li>
-                <li><strong>Compute KV bytes per token from the header.</strong> Layer count with KV, <code>n_head_kv</code>, head dimension, 4 bytes at f16. Then multiply by the context you actually want.</li>
-                <li><strong>Budget VRAM as weights on card plus KV plus expert cache.</strong> If the expert cache falls below about 1 GB, the card is no longer earning its place for long contexts.</li>
-                <li><strong>Quantize the KV before offloading it.</strong> q8_0 at 100k gave 30.2 tok/s against 24.8 for f16 at the same context. q4_0 at 200k gave 29.3 against a load failure.</li>
-                <li><strong>On the CPU, choose the KV type for RAM, not speed.</strong> The three types land within 2% of each other at depth.</li>
-                <li><strong>Past roughly 300k, drop the GPU.</strong> <code>--device none -ngl 0 --no-kv-offload --no-op-offload -t 10 -tb 10</code> held about 15 tok/s to 1M while the card fell to 3.28.</li>
-                <li><strong>Keep the MTP head on when you can.</strong> On the CPU it was worth 13% at 4k (15.4 against 13.6 tok/s) and 6% at 100k (14.8 against 13.9).</li>
-                <li><strong>Watch for over-commit, not just slow speed.</strong> At 200k f16 the card reached 7907 of 8188 MiB and the load never finished. A request that hangs at load is usually a memory plan problem, not a broken model.</li>
+                <li><strong>Compare weights to RAM first.</strong> Here the GGUF is 32.77 GiB and RAM is 31.7 GiB, so the model is memory-mapped from disk and the first generation is slow while the page cache warms. Use <code>--load-mode mmap --lazy-mode on</code>.</li>
+                <li><strong>Compute KV bytes per token from the header.</strong> KV layers × <code>n_head_kv</code> × head dimension × 4 bytes at f16. Here: 10 × 2 × 256 × 4 = 20,480 bytes per token. Multiply by the context you actually want.</li>
+                <li><strong>Budget VRAM as weights on card plus KV plus expert cache.</strong> Below about 1 GB of expert cache the card stops earning its place: at 500k q4_0 with 1280 MiB it ran 16.1 tok/s, the same as CPU-only.</li>
+                <li><strong>Quantize the KV before offloading it.</strong> At 100k, q8_0 gave 30.2 tok/s against 24.8 for f16. At 200k, q4_0 gave 29.3 against a load failure for f16 and 4.7 for offloaded f16.</li>
+                <li><strong>On the CPU, pick the KV type for RAM, not speed.</strong> f16, q8_0 and q4_0 land within 2% of each other at depth (14.46, 14.41, 14.70 tok/s).</li>
+                <li><strong>Past roughly 300k, drop the GPU.</strong> <code>--device none -ngl 0 --no-kv-offload --no-op-offload -t 10 -tb 10</code> held 15.0 tok/s at 1M while the card fell to 3.28.</li>
+                <li><strong>Keep the MTP head on when you can.</strong> On the CPU it was worth 13% at 4k (15.4 with the head against 13.6 without) and 6% at 100k (14.8 against 13.9). The head is in the file either way.</li>
+                <li><strong>Treat a hang at load as a memory plan problem.</strong> At 200k f16 the card reached 7907 of 8188 MiB and the load never finished. That is over-commit, not a broken model.</li>
             </ol>
         </div>
 
         <div class="content-section">
             <h2>🔧 What This Taught Me While Building Jynuu</h2>
-            <p>These measurements are the reason Jynuu defaults to a 32,768-token context with f16 KV and a GPU when one is present: on this machine that lands in the ~30 tok/s row, which is the honest part of the range. The same measurements are also why its <code>BENCHMARKS.md</code> lists six things the app still does not do: a 256k context clamp, no <code>-ctk</code>/<code>-ctv</code> passthrough, a KV constant 2.4 times too high for this model, no RAM fallback, an unconditional GPU preference, and CPU-only mode disabling MTP drafting.</p>
-            <p>I would rather publish the gap list than let users discover it by wondering why a 1M-token request silently became 256k. If you want the full tables, the flags and the raw runs, they are in <a href="https://github.com/GGUFloader/jynuu/blob/main/BENCHMARKS.md" style="color:#667eea; font-weight:600;">BENCHMARKS.md</a> in the Jynuu repository. The app itself is MIT licensed at <a href="https://github.com/GGUFloader/jynuu" style="color:#667eea; font-weight:600;">GGUFloader/jynuu</a>; the architecture is written up in a separate <a href="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html" style="color:#667eea; font-weight:600;">deep dive on Local AI Zone</a>.</p>
-            <p>And if you just want to run a GGUF through a drag-and-drop desktop GUI without thinking about any of this, that is what <a href="index.html" style="color:#667eea; font-weight:600;">GGUF Loader</a> is for. The flags above are for the days when you want to understand why a model feels slow and what to change.</p>
+            <p>These measurements are why Jynuu defaults to a 32,768-token context with f16 KV on the GPU when one is present: on this machine that lands on the 30.7 tok/s row. The same measurements are why its <code>BENCHMARKS.md</code> lists six specific things the app does not do yet:</p>
+            <ol>
+                <li>It cannot request above 256k. <code>config::MAX_CONTEXT = 262_144</code> clamps every request, so 500k and 1M silently become 256k.</li>
+                <li>It never sends <code>-ctk</code>/<code>-ctv</code>. KV quantization is not selectable in the app, so every win in the tables above is unreachable through it.</li>
+                <li>Its KV constant is 2.4 times too high. <code>hardware::KV_BYTES_PER_TOKEN = 49_152</code> is a dense-model figure; this model costs 20,480, so <code>fit_context</code> narrows contexts far more than the machine needs.</li>
+                <li>It has no RAM fallback. The planner checks the dense part against VRAM but not the chosen KV, so a 200k request over-commits the card and the engine never finishes loading.</li>
+                <li>It always prefers the card. <code>plan()</code> returns a GPU plan whenever one exists, but above about 300k the CPU-only plan is 3 to 10 times faster.</li>
+                <li>Its CPU-only plan disables drafting. <code>ExecutionPlan::cpu_only</code> sets <code>draft_mtp: false</code>, worth 13% at 4k and 6% at 100k.</li>
+            </ol>
+            <p>I would rather publish that list than let users find out by wondering why a 1M-token request became 256k. The full tables, flags and raw runs are in <a href="https://github.com/GGUFloader/jynuu/blob/main/BENCHMARKS.md" style="color:#667eea; font-weight:600;">BENCHMARKS.md</a> in the Jynuu repository. The app is MIT licensed at <a href="https://github.com/GGUFloader/jynuu" style="color:#667eea; font-weight:600;">GGUFloader/jynuu</a>; its architecture is written up in the <a href="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html" style="color:#667eea; font-weight:600;">Jynuu architecture deep dive on Local AI Zone</a>.</p>
+            <p>If you would rather run a GGUF through a drag-and-drop desktop GUI without writing flags, that is what <a href="index.html" style="color:#667eea; font-weight:600;">GGUF Loader</a> is for. The flags above are for when you want to know why a model feels slow and what to change.</p>
         </div>
 
         <div class="content-section">
             <h2>❓ Frequently Asked Questions</h2>
             <div class="faq-item">
                 <h4>Why does a 35B MoE GGUF feel slow on a 32 GB PC?</h4>
-                <p>Three reasons stack up. The weights are 32.77 GiB for Qwen4 35B A3B UD-Q4_K_M, which is larger than 31.7 GiB of RAM, so the model is memory-mapped from the SSD and experts are paged in as needed. On an 8 GB card the KV cache is allocated from the same VRAM the expert cache needs. And if the KV cache is pushed to system RAM with --no-kv-offload, the engine streams it over PCIe once per token, which is far slower than quantizing it.</p>
+                <p>Three measured costs. The weights are 32.77 GiB for Qwen4 35B A3B UD-Q4_K_M, more than the 31.7 GiB of RAM, so the model is memory-mapped from the SSD and experts are paged in per token. On an 8 GB card the KV cache and the expert cache share the same VRAM: dropping the expert cache from 4096 MiB to 0 at 4k took the card from 46.3 to 36.6 tok/s, a 21% drop. And --no-kv-offload moves the KV cache to RAM, where the engine streams it over PCIe every token, costing 41% at 4k (46.3 to 27.3 tok/s).</p>
             </div>
             <div class="faq-item">
                 <h4>How large is the KV cache for Qwen4 35B A3B?</h4>
-                <p>20,480 bytes per token at f16. The model keeps the KV cache on 10 of its 41 layers with n_head_kv = 2 and a head dimension of 256: 2 x 2 x 256 x 2 bytes x 10 layers = 20,480 bytes, plus a fixed 68 MiB recurrent state. That makes 80 MiB at 4k, 1.95 GiB at 100k, 3.91 GiB at 200k and 20.0 GiB at 1M. q8_0 is about 10,880 bytes per token and q4_0 about 5,760.</p>
+                <p>20,480 bytes per token at f16. The model keeps KV on 10 of its 41 layers with n_head_kv = 2 and head dimension 256: 2 x 2 x 256 x 2 bytes x 10 = 20,480 bytes, plus a fixed 68 MiB recurrent state. That is 80 MiB at 4,096 tokens, 1.95 GiB at 102,400, 3.91 GiB at 204,800, 9.77 GiB at 512,000 and 20.0 GiB at 1,048,576. q8_0 is 10,880 bytes per token and q4_0 is 5,760.</p>
             </div>
             <div class="faq-item">
                 <h4>Is CPU-only inference faster than the GPU for this model?</h4>
-                <p>Past roughly 300k context, yes. On the test machine the CPU-only path held about 15 tok/s from 4k to 1M, while the GPU path fell to 3.28 tok/s at 1M q4_0 and 1.47 tok/s at 1M f16. At 200k with f16 KV the CPU was 3.2 times faster, at 500k f16 five times faster and at 1M f16 ten times faster. Below 100k the GPU still wins by 1.7 to 2.6 times.</p>
+                <p>Past about 300k context, yes. CPU-only held 15.4 to 14.8 tok/s from 4k to 1M, while the GPU fell to 3.28 tok/s at 1M q4_0 and 1.47 at 1M f16. At 200k with f16 KV the CPU was 3.2 times faster (15.0 against 4.7), at 500k 5.0 times (15.4 against 3.1), and at 1M 10.1 times (14.8 against 1.47). Below 100k the card still wins by 1.7 to 2.6 times.</p>
             </div>
             <div class="faq-item">
                 <h4>Should I quantize the KV cache or offload it to system RAM?</h4>
-                <p>Quantize it. At 200k context, f16 KV on the GPU exhausted the card and the load never finished, while q4_0 KV on the GPU ran at 29.3 tok/s. Offloading f16 KV to RAM ran at 4.7 tok/s because the engine moves the cache over PCIe every token. Quantized KV keeps the cache on the card and leaves VRAM for the expert cache.</p>
+                <p>Quantize it with -ctk q4_0 -ctv q4_0. At 200k context, f16 KV on the card never finished loading (7907 of 8188 MiB), f16 KV in RAM ran at 4.7 tok/s, and q4_0 KV on the card ran at 29.3 tok/s, 6.2 times the offload row. Quantized KV keeps the cache on the card and leaves VRAM for the expert cache.</p>
             </div>
             <div class="faq-item">
                 <h4>What llama.cpp settings are recommended for an 8 GB card and 32 GB of RAM?</h4>
-                <p>For fastest short-context work, GPU with 32k context and f16 KV gives about 30 tok/s. For long documents, GPU with 100k and q8_0 KV gives about 30 tok/s, or 200k with q4_0 KV gives about 29 tok/s. At 500k use CPU-only with q4_0 for about 16 tok/s, and at 1M use CPU-only with q4_0 for about 15 tok/s. With no usable GPU, CPU with 32k and q8_0 gives about 15 tok/s.</p>
+                <p>For 4k, GPU with -c 4096 -ctk f16 -ctv f16 --moe-cache-mib 4096 gives 40.5 tok/s. For 32k, GPU f16 with --moe-cache-mib 2859 gives 30.7. For 100k, GPU q8_0 with --moe-cache-mib 3072 gives 30.2. For 200k, GPU q4_0 with --moe-cache-mib 2816 gives 29.3. For 500k, GPU q4_0 with --moe-cache-mib 1280 gives 16.1, the same as CPU-only q4_0. For 1M, CPU-only q4_0 gives 15.0. With no usable GPU, CPU-only with 32k and q8_0 gives 15.1.</p>
             </div>
             <div class="faq-item">
                 <h4>What does --no-kv-offload actually do?</h4>
-                <p>It keeps the KV cache in system RAM instead of VRAM. That frees VRAM for experts, but on the GPU path it means the engine transfers the whole cache over PCIe for every decoded token. The measured implied bandwidth is about 30 GB/s at 1M f16, which is PCIe speed rather than DRAM speed. The same flag is harmless on the CPU-only path, where the cache is already where the compute is.</p>
+                <p>It keeps the KV cache in system RAM instead of VRAM. That frees VRAM for experts, but on the GPU path the engine transfers the whole cache over PCIe for every decoded token. The measured implied bandwidth is 30 GB/s at 1M f16 (680 ms for 20 GiB), which is PCIe speed rather than DRAM speed. At 4k it cost 41% (46.3 to 27.3 tok/s). On the CPU-only path the flag is harmless because the cache is already in RAM.</p>
             </div>
         </div>
 
@@ -594,11 +688,14 @@
         <div class="conclusion">
             <h2>🎯 The Takeaway</h2>
             <p style="font-size: 1.1rem; margin-bottom: 20px;">
-                On an 8 GB card and 32 GB of RAM, a 35B MoE is usable all the way to 1M tokens if you choose the right path for the context:<br>
-                <strong>Short context:</strong> GPU, 32k, f16 KV, about 30 tok/s<br>
-                <strong>Long context on the card:</strong> quantize the KV, 100k with q8_0 or 200k with q4_0, about 29 to 30 tok/s<br>
-                <strong>Past roughly 300k:</strong> drop the GPU and run CPU-only with q4_0, about 15 tok/s<br>
-                <strong>The rule:</strong> quantize the KV cache, do not offload it; and measure on your own machine before assuming the GPU is the fast path
+                On an 8 GB card and 31.7 GiB of RAM, Qwen4 35B A3B UD-Q4_K_M runs from 4k to 1M context if you pick the path per context:<br>
+                <strong>4k:</strong> GPU, <code>-c 4096 -ctk f16 -ctv f16 --moe-cache-mib 4096</code>, 40.5 tok/s<br>
+                <strong>32k:</strong> GPU, <code>-c 32768 -ctk f16 -ctv f16 --moe-cache-mib 2859</code>, 30.7 tok/s<br>
+                <strong>100k:</strong> GPU, <code>-c 102400 -ctk q8_0 -ctv q8_0 --moe-cache-mib 3072</code>, 30.2 tok/s<br>
+                <strong>200k:</strong> GPU, <code>-c 204800 -ctk q4_0 -ctv q4_0 --moe-cache-mib 2816</code>, 29.3 tok/s<br>
+                <strong>500k:</strong> CPU-only, <code>-c 512000 -ctk q4_0 -ctv q4_0</code>, 16.1 tok/s<br>
+                <strong>1M:</strong> CPU-only, <code>-c 1048576 -ctk q4_0 -ctv q4_0</code>, 15.0 tok/s<br>
+                <strong>The rule:</strong> quantize the KV cache with <code>-ctk</code>/<code>-ctv</code>; do not offload it with <code>--no-kv-offload</code>; and past about 300k, drop the GPU.
             </p>
             <p>The full tables, flags and raw runs live in <a href="https://github.com/GGUFloader/jynuu/blob/main/BENCHMARKS.md" style="color: #ffc107; font-weight: 600;">Jynuu's BENCHMARKS.md</a>. For the architecture behind the app, read the <a href="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html" style="color: #ffc107; font-weight: 600;">Jynuu architecture deep dive</a>.</p>
             <p style="margin-top: 20px;"><a href="blog.html" style="color: #ffc107; text-decoration: none; font-weight: 600;">← Back to Blog</a></p>
